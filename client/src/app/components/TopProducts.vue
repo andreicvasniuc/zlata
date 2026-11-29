@@ -17,6 +17,9 @@ const items = computed<GridItem[]>(() =>
     name: product.name,
     url: `/${product.collection_slug}/${product.slug}`,
     image: product.cover_image?.url,
+    save: product.collection_slug
+      ? { id: product.id, collection: product.collection_slug, slug: product.slug }
+      : undefined,
   })),
 )
 </script>

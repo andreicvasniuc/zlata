@@ -6,7 +6,10 @@
 class PageMeta
   LOCALES = %w[en ua ru ro].freeze
   DEFAULT_LOCALE = "ua".freeze
-  SECTIONS = { "collections" => "all_collections", "accessories" => "all_accessories", "contacts" => "contacts" }.freeze
+  SECTIONS = { "collections" => "all_collections", "accessories" => "all_accessories", "contacts" => "contacts",
+               "saved" => "saved" }.freeze
+  # the saved list is private to a browser: no point in indexing it
+  NOINDEX_SECTIONS = %w[saved].freeze
   DESCRIPTION_LENGTH = 200
 
   Result = Struct.new(:status, :locale, :title, :description, :image, :canonical, :alternates, :robots,
@@ -52,7 +55,8 @@ class PageMeta
 
     def section_page(section)
       title = I18n.t("seo.#{SECTIONS.fetch(section)}")
-      { title: "#{title} | #{site_name}", description: "#{site_name}: #{title}" }
+      { title: "#{title} | #{site_name}", description: "#{site_name}: #{title}",
+        robots: ("noindex" if NOINDEX_SECTIONS.include?(section)) }
     end
 
     def collection_page(slug)
@@ -100,7 +104,7 @@ class PageMeta
 
     def found(page)
       Result.new(status: :ok, locale: locale, title: page[:title], description: page[:description], image: page[:image],
-                 canonical: url_for_path(@locale), alternates: alternates, robots: nil,
+                 canonical: url_for_path(@locale), alternates: alternates, robots: page[:robots],
                  price: page[:price], currency: page[:currency], json_ld: page[:json_ld])
     end
 

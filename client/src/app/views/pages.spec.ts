@@ -113,6 +113,32 @@ describe('document title', () => {
   })
 })
 
+describe('home page', () => {
+  it('has a heart on the top dresses, with the collection they belong to', async () => {
+    localStorage.clear()
+    api.slidersApi.home.mockResolvedValue({})
+    api.productsApi.topList.mockResolvedValue({
+      products: [
+        product('anna', { collection_slug: 'queen' }),
+        product('dora', { collection_slug: 'king' }),
+        product('lost'),
+      ],
+    })
+    const { wrapper } = await mountWithApp(HomeView)
+    const hearts = wrapper.findAll('[data-testid="save-toggle"]')
+
+    // a product without a collection cannot be linked to later, so it has no heart
+    expect(hearts).toHaveLength(2)
+
+    await hearts[1]!.trigger('click')
+    expect(JSON.parse(localStorage.getItem('zlata.wishlist')!)).toEqual([
+      { id: 'dora', collection: 'king', slug: 'dora' },
+    ])
+    expect(wrapper.get('.wishlist-link .wishlist-count').text()).toBe('1')
+    localStorage.clear()
+  })
+})
+
 describe('collection list', () => {
   it('lists the collections with links', async () => {
     api.collectionsApi.dresses.mockResolvedValue({
@@ -126,6 +152,14 @@ describe('collection list', () => {
     const links = wrapper.findAll('.portfolio-item a')
     expect(links.map((link) => link.attributes('href'))).toEqual(['/ua/queen', '/ua/love'])
     expect(wrapper.findAll('.portfolio-item h3').map((title) => title.text())).toEqual(['Queen', 'Love'])
+  })
+
+  it('has no hearts: its cards are collections, not products', async () => {
+    api.collectionsApi.dresses.mockResolvedValue({ collections: [collection(), collection({ id: 'x', slug: 'love' })] })
+    const { wrapper } = await mountWithApp(CollectionListView, { path: '/collections' })
+
+    expect(wrapper.findAll('.portfolio-item')).toHaveLength(2)
+    expect(wrapper.find('[data-testid="save-toggle"]').exists()).toBe(false)
   })
 
   it('goes straight to the collection when there is only one', async () => {
@@ -151,6 +185,29 @@ describe('collection page', () => {
 
     expect(wrapper.findAll('.portfolio-item h3').map((title) => title.text())).toEqual(['ANNA', 'CLARA'])
     expect(wrapper.findAll('.breadcrumb li').map((item) => item.text())).toEqual(['Home', 'All Collections', 'Queen'])
+  })
+
+  it('has a heart on every product card that saves and un-saves it', async () => {
+    localStorage.clear()
+    api.collectionsApi.get.mockResolvedValue({ collection: collection() })
+    const { wrapper } = await mountWithApp(CollectionView, { path: '/queen' })
+    const hearts = wrapper.findAll('[data-testid="save-toggle"]')
+
+    expect(hearts).toHaveLength(2)
+    expect(hearts.map((heart) => heart.attributes('aria-pressed'))).toEqual(['false', 'false'])
+
+    await hearts[1]!.trigger('click')
+    expect(JSON.parse(localStorage.getItem('zlata.wishlist')!)).toEqual([
+      { id: 'clara', collection: 'queen', slug: 'clara' },
+    ])
+    expect(hearts[1]!.attributes('aria-pressed')).toBe('true')
+    expect(hearts[1]!.get('svg').classes()).toContain('heart-saved')
+    expect(hearts[0]!.attributes('aria-pressed')).toBe('false')
+
+    await hearts[1]!.trigger('click')
+    expect(JSON.parse(localStorage.getItem('zlata.wishlist')!)).toEqual([])
+    expect(hearts[1]!.attributes('aria-pressed')).toBe('false')
+    localStorage.clear()
   })
 
   it('shows the "from" price under the name of priced products only', async () => {
@@ -239,6 +296,20 @@ describe('product page', () => {
     const inquire = wrapper.get('.inquire')
     expect(inquire.text()).toBe('Inquire about “ANNA”')
     expect(inquire.attributes('href')).toBe('/ua/contacts?product=ANNA')
+  })
+
+  it('has Save and Share, and saving remembers this product and its collection', async () => {
+    localStorage.clear()
+    const { wrapper } = await mountWithApp(ProductView, { path: '/queen/anna' })
+
+    expect(wrapper.get('[data-testid="share"]').text()).toBe('Share')
+    await wrapper.get('[data-testid="save"]').trigger('click')
+
+    expect(JSON.parse(localStorage.getItem('zlata.wishlist')!)).toEqual([
+      { id: 'anna', collection: 'queen', slug: 'anna' },
+    ])
+    expect(wrapper.get('.wishlist-link .wishlist-count').text()).toBe('1')
+    localStorage.clear()
   })
 
   it('shows the compact breadcrumb header instead of a heading band', async () => {

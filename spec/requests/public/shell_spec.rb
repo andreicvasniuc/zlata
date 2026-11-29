@@ -55,6 +55,30 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
     end
   end
 
+  describe 'the saved list' do
+    it 'is a page of its own in every locale, not a collection, and is kept out of the index' do
+      %w[en ua ru ro].each do |locale|
+        doc = shell("/#{locale}/saved")
+
+        expect(response).to have_http_status(:ok), locale
+        expect(doc.at_css('title').text).to eq("#{I18n.t('seo.saved', locale: locale)} | #{I18n.t('seo.site_name', locale: locale)}")
+        expect(meta(doc, 'meta[name=robots]')).to eq('noindex')
+      end
+    end
+
+    it 'does not noindex the other static pages' do
+      doc = shell('/en/contacts')
+
+      expect(doc.at_css('meta[name=robots]')).to be_nil
+    end
+
+    it 'is not in the sitemap' do
+      get '/sitemap.xml'
+
+      expect(response.body).not_to include('/saved')
+    end
+  end
+
   describe 'a collection page' do
     it 'renders title, plain-text description, Open Graph tags and hreflang' do
       doc = shell('/en/queen')

@@ -26,11 +26,11 @@ module ViteHelper
 
     chunks = vite_chunks(manifest, record)
     stylesheets = chunks.flat_map { |chunk| chunk.fetch("css", []) }.uniq
-    preloads = (chunks - [record]).map { |chunk| chunk.fetch("file") }
+    preloads = (chunks - [ record ]).map { |chunk| chunk.fetch("file") }
 
     safe_join(
       stylesheets.map { |file| tag.link(rel: "stylesheet", href: vite_path(file)) } +
-      [tag.script("", src: vite_path(record.fetch("file")), type: "module", crossorigin: "anonymous")] +
+      [ tag.script("", src: vite_path(record.fetch("file")), type: "module", crossorigin: "anonymous") ] +
       preloads.map { |file| tag.link(rel: "modulepreload", href: vite_path(file), crossorigin: "anonymous") },
       "\n"
     )
@@ -43,11 +43,14 @@ module ViteHelper
     end
 
     # The entry chunk plus everything it imports statically (shared chunks carry the CSS).
+    # Imported chunks come before the importer so base/shared CSS (@shared/styles/theme.css)
+    # loads before the entry's own overrides (site.css).
     def vite_chunks(manifest, record, seen = [])
       return seen if seen.include?(record)
 
       seen << record
       record.fetch("imports", []).each { |key| vite_chunks(manifest, manifest.fetch(key), seen) }
-      seen
+      seen.delete(record)
+      seen << record
     end
 end

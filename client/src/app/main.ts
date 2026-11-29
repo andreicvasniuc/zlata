@@ -8,16 +8,23 @@ import { resolveLocale } from '@shared/i18n/locale'
 import App from './App.vue'
 import { setLocaleKey } from './locale'
 import { createAppRouter } from './router'
+import { useWishlist, WISHLIST_KEY } from './stores/wishlist'
 
 async function bootstrap() {
   const app = createApp(App)
   const router = createAppRouter()
   const { i18n, setLocale } = createAppI18n('app')
 
-  app.use(createPinia())
+  const pinia = createPinia()
+  app.use(pinia)
   app.use(router)
   app.use(i18n)
   app.provide(setLocaleKey, setLocale)
+
+  // a dress saved or removed in another tab shows up here too
+  window.addEventListener('storage', (event) => {
+    if (event.key === WISHLIST_KEY || event.key === null) useWishlist(pinia).reload()
+  })
 
   await router.isReady()
   // the URL locale wins, then the saved preference, then the default
