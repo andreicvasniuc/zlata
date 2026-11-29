@@ -12,6 +12,7 @@
   --color-accent: #9a7b56;
   --color-accent-hover: #7d6242;
   --color-accent-text: #7d6242;
+  --color-saved: #c0463d;
   --color-ink: #1c1917;
   --color-ink-soft: #78716c;
   --color-caption: #1c1917;
@@ -329,4 +330,12 @@
       opacity: 0;
     }
   }
+}
+
+/* a saved dress: the heart is filled and coloured. Icons wrap their shapes in <g fill="none">, so the fill is set on them */
+.heart-saved {
+  color: var(--color-saved);
+}
+.heart-saved * {
+  fill: currentColor;
 }

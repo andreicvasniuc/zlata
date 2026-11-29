@@ -76,6 +76,11 @@ const breadcrumb = computed(() => {
     </template>
 
     <NotFoundContent v-if="missing" />
-    <ProductDetails v-else-if="data" :product="data.product" :collection-name="data.collection.name" />
+    <ProductDetails
+      v-else-if="data"
+      :product="data.product"
+      :collection-name="data.collection.name"
+      :collection-slug="data.collection.slug"
+    />
   </PageLayout>
 </template>

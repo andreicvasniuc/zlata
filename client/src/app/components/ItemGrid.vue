@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../locale'
+import type { SavedItem } from '../stores/wishlist'
+import SaveToggle from './SaveToggle.vue'
 
 export interface GridItem {
   id: string
@@ -10,6 +12,8 @@ export interface GridItem {
   image?: string
   // e.g. "from 1 200 €"; shown under the name only when set
   price?: string
+  // a product that can be saved: the card gets a heart (collections have none)
+  save?: SavedItem
 }
 
 // `wide`: a fourth column on large screens (the home page selection)
@@ -34,6 +38,7 @@ const localePath = useLocalePath()
             </figcaption>
           </figure>
         </RouterLink>
+        <SaveToggle v-if="item.save" :item="item.save" :name="item.name" />
       </li>
 
       <li v-if="items.length === 0" class="portfolio-empty">{{ t('NO_RECORDS_FOUND') }}</li>
@@ -64,6 +69,9 @@ const localePath = useLocalePath()
   }
 }
 
+.portfolio-item {
+  position: relative;
+}
 .portfolio-item > a {
   display: block;
 }

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { mountWithApp } from '../test/helpers'
 import { useLayout } from '../stores/layout'
+import { useWishlist } from '../stores/wishlist'
 import AppHeader from './AppHeader.vue'
 import MobileMenu from './MobileMenu.vue'
 
@@ -22,6 +23,24 @@ describe('AppHeader', () => {
     expect(wrapper.find('.main-menu ul ul').exists()).toBe(false)
     expect(wrapper.find('.site-header-desktop .language-selector').exists()).toBe(true)
     expect(wrapper.get('.book-fitting').attributes('href')).toBe('/contacts')
+  })
+
+  it('has a heart that leads to the saved list and counts what is saved', async () => {
+    localStorage.clear()
+    const { wrapper, pinia } = await mountWithApp(AppHeader, { path: '/ro/contacts' })
+    const hearts = wrapper.findAll('.wishlist-link')
+
+    // one in the wide bar, one in the narrow bar
+    expect(hearts).toHaveLength(2)
+    expect(hearts.map((heart) => heart.attributes('href'))).toEqual(['/ro/saved', '/ro/saved'])
+    expect(wrapper.find('.wishlist-count').exists()).toBe(false)
+
+    useWishlist(pinia).add({ id: 'a', collection: 'queen', slug: 'anna' })
+    await flushPromises()
+
+    expect(wrapper.findAll('.wishlist-count').map((badge) => badge.text())).toEqual(['1', '1'])
+    expect(hearts[0]!.attributes('aria-label')).toBe('Saved dresses (1)')
+    localStorage.clear()
   })
 
   it('offers a skip link to the main content', async () => {

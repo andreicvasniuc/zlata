@@ -5,6 +5,7 @@ import type { Color, ImageFile, Product, Size } from '@shared/types'
 import { usePriceLabel } from '../composables/usePriceLabel'
 import { useLocalePath } from '../locale'
 import ExtraField from './ExtraField.vue'
+import ProductActions from './ProductActions.vue'
 import ProductAskButtons from './ProductAskButtons.vue'
 import ProductGallery from './ProductGallery.vue'
 
@@ -14,7 +15,7 @@ export interface ProductWithExtras extends Omit<Product, 'images'> {
   sizes: Size[]
 }
 
-const props = defineProps<{ product: ProductWithExtras; collectionName?: string }>()
+const props = defineProps<{ product: ProductWithExtras; collectionName?: string; collectionSlug?: string }>()
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -45,6 +46,13 @@ const inquiryTo = computed(() => ({ path: localePath('/contacts'), query: { prod
         {{ t('INQUIRE_ABOUT', { name: product.name }) }}
       </RouterLink>
       <ProductAskButtons />
+      <ProductActions
+        v-if="collectionSlug"
+        :id="product.id"
+        :slug="product.slug"
+        :collection-slug="collectionSlug"
+        :name="product.name"
+      />
     </div>
   </article>
 </template>
