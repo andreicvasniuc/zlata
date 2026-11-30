@@ -56,6 +56,21 @@ export interface StepsSection {
   steps: StepsSectionStep[]
 }
 
+// the Instagram photo grid of the home page; the alt text is in the current locale
+export interface InstagramSectionTile {
+  id: Id
+  image_url?: string | null
+  post_url?: string | null
+  alt?: string | null
+}
+
+export interface InstagramSection {
+  heading?: string | null
+  link_label?: string | null
+  published?: boolean | null
+  tiles: InstagramSectionTile[]
+}
+
 export interface Collection {
   id: Id
   name: string

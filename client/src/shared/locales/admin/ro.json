@@ -150,5 +150,18 @@
   "ADD_STEP": "Adaugă pas",
   "MOVE_UP": "Mută în sus",
   "MOVE_DOWN": "Mută în jos",
-  "DELETE_STEP_MESSAGE": "Sigur doriți să ștergeți acest pas? Va fi șters în toate limbile."
+  "DELETE_STEP_MESSAGE": "Sigur doriți să ștergeți acest pas? Va fi șters în toate limbile.",
+  "INSTAGRAM_SECTION": "Secțiunea Instagram",
+  "INSTAGRAM_SECTION_HINT": "Se afișează doar primele 6 plăci cu imagine. Linkul către profil vine din Rețele sociale → Instagram.",
+  "INSTAGRAM_SECTION_IMAGE_HINT": "Folosiți adrese de imagini de pe propriul hosting, nu linkuri copiate de pe Instagram, care expiră.",
+  "INSTAGRAM_SECTION_LANGUAGES_HINT": "Textele se salvează pentru limba selectată. Adăugarea, ștergerea sau reordonarea plăcilor, adresele și publicarea se aplică tuturor limbilor.",
+  "INSTAGRAM_SECTION_SAVED": "Secțiunea Instagram a fost salvată",
+  "LINK_LABEL": "Textul linkului",
+  "TILE": "Placa",
+  "ADD_TILE": "Adaugă placă",
+  "IMAGE_URL": "Adresa imaginii",
+  "POST_URL": "Adresa postării",
+  "ALT_TEXT": "Text alternativ",
+  "INVALID_WEB_URL": "Introduceți o adresă care începe cu http:// sau https://",
+  "DELETE_TILE_MESSAGE": "Sigur doriți să ștergeți această placă? Va fi ștearsă în toate limbile."
 }

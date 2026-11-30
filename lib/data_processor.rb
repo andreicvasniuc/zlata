@@ -18,6 +18,7 @@ class DataProcessor
       colors: Admin::Color.all,
       contactGroups: Admin::ContactGroup.all,
       stepsSection: export_steps_section,
+      instagramSection: export_instagram_section,
       productInfo: Admin::ProductInfo.first,
       sizes: Admin::Size.all,
       sliders: Admin::Slider.all,
@@ -36,6 +37,7 @@ class DataProcessor
       import_social_networkings(data['socialNetworkings'])  unless data['socialNetworkings'].nil?
       import_product_info(data['productInfo'])              unless data['productInfo'].nil?
       import_steps_section(data['stepsSection'])            unless data['stepsSection'].nil?
+      import_instagram_section(data['instagramSection'])    unless data['instagramSection'].nil?
       'Import has been done successfully!'
     end
 
@@ -69,6 +71,43 @@ class DataProcessor
           step.title_translations = imported['title'] || step.title_translations
           step.text_translations = imported['text'] || step.text_translations
           step
+        end
+      end
+
+      record.save
+    end
+
+    # Exported with every translation, like the steps section.
+    def export_instagram_section
+      section = Admin::InstagramSection.first
+      return nil if section.nil?
+
+      {
+        heading: section.heading_translations,
+        link_label: section.link_label_translations,
+        published: section.published,
+        tiles: section.tiles.map do |tile|
+          { _id: tile.id, image_url: tile.image_url, post_url: tile.post_url, alt: tile.alt_translations }
+        end
+      }
+    end
+
+    # The imported section is the whole section: its tiles, in its order, replace the current ones.
+    def import_instagram_section(instagram_section)
+      record = Admin::InstagramSection.first_or_create
+      record.heading_translations = instagram_section['heading'] || record.heading_translations
+      record.link_label_translations = instagram_section['link_label'] || record.link_label_translations
+      record.published = instagram_section['published'] unless instagram_section['published'].nil?
+
+      unless instagram_section['tiles'].nil?
+        existing = record.tiles.index_by { |tile| tile.id.to_s }
+        record.tiles = instagram_section['tiles'].map do |imported|
+          tile = existing[imported.dig('_id', '$oid').to_s] || Admin::InstagramSectionTile.new
+          tile.id = imported['_id']['$oid'] if tile.new_record? && imported['_id']
+          tile.image_url = imported['image_url'] || tile.image_url
+          tile.post_url = imported['post_url'] || tile.post_url
+          tile.alt_translations = imported['alt'] || tile.alt_translations
+          tile
         end
       end
 
