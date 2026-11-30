@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
   collectionsApi: { dresses: vi.fn(), accessories: vi.fn(), get: vi.fn() },
   productsApi: { topList: vi.fn() },
   productInfoApi: { get: vi.fn() },
+  stepsSectionApi: { get: vi.fn() },
   sizesApi: { list: vi.fn() },
   colorsApi: { list: vi.fn() },
   slidersApi: { home: vi.fn() },
@@ -68,6 +69,7 @@ beforeEach(() => {
   })
   api.sizesApi.list.mockResolvedValue({ sizes: [{ id: 's1', name: '42' }] })
   api.productInfoApi.get.mockResolvedValue({ product_info: {} })
+  api.stepsSectionApi.get.mockResolvedValue({ steps_section: null })
 })
 afterEach(() => {
   vi.clearAllMocks()
@@ -138,6 +140,55 @@ describe('home page', () => {
     ])
     expect(wrapper.get('.wishlist-link .wishlist-count').text()).toBe('1')
     localStorage.clear()
+  })
+})
+
+describe('home page: steps section', () => {
+  beforeEach(() => {
+    api.slidersApi.home.mockResolvedValue({})
+    api.productsApi.topList.mockResolvedValue({ products: [] })
+  })
+
+  it('comes after the top dresses', async () => {
+    api.stepsSectionApi.get.mockResolvedValue({
+      steps_section: { published: true, heading: 'Heading', steps: [{ id: 'a', title: 'Choose' }] },
+    })
+    const { wrapper } = await mountWithApp(HomeView)
+
+    const sections = wrapper.findAll('section').map((section) => section.classes()[0])
+    expect(sections.indexOf('top-products')).toBeGreaterThanOrEqual(0)
+    expect(sections.indexOf('steps-section')).toBe(sections.indexOf('top-products') + 1)
+  })
+
+  it('passes the eyebrow, the heading and the steps to the component', async () => {
+    api.stepsSectionApi.get.mockResolvedValue({
+      steps_section: {
+        published: true,
+        eyebrow: 'How it works',
+        heading: 'Heading',
+        steps: [{ id: 'a', title: 'Choose' }, { id: 'b', title: 'Book' }],
+      },
+    })
+    const { wrapper } = await mountWithApp(HomeView)
+
+    expect(wrapper.get('[data-testid="steps-section"] .eyebrow').text()).toBe('How it works')
+    expect(wrapper.get('[data-testid="steps-section"] h2').text()).toBe('Heading')
+    expect(wrapper.findAll('.steps-title').map((title) => title.text())).toEqual(['Choose', 'Book'])
+  })
+
+  it('is hidden when the API returns null (unpublished or missing)', async () => {
+    const { wrapper } = await mountWithApp(HomeView)
+
+    expect(wrapper.find('[data-testid="steps-section"]').exists()).toBe(false)
+    expect(wrapper.find('.top-products').exists()).toBe(true)
+  })
+
+  it('is hidden when the request fails, and the rest of the page is still there', async () => {
+    api.stepsSectionApi.get.mockRejectedValue(new Error('boom'))
+    const { wrapper } = await mountWithApp(HomeView)
+
+    expect(wrapper.find('[data-testid="steps-section"]').exists()).toBe(false)
+    expect(wrapper.find('.top-products').exists()).toBe(true)
   })
 })
 

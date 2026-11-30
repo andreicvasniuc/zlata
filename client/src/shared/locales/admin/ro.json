@@ -139,5 +139,16 @@
   "DELIVERY_PAYMENT": "Livrare și plată",
   "SAVE": "Salvează",
   "DEFAULT_DETAILS_FABRIC": "Detalii și țesătură implicite",
-  "ENTER_DETAILS_TEXT": "Lăsați gol pentru a afișa textul implicit"
+  "ENTER_DETAILS_TEXT": "Lăsați gol pentru a afișa textul implicit",
+  "STEPS_SECTION": "Secțiunea cu pași",
+  "STEPS_SECTION_HINT": "Textele se salvează pentru limba selectată. Adăugarea, ștergerea sau reordonarea pașilor și publicarea se aplică tuturor limbilor.",
+  "STEPS_SECTION_SAVED": "Secțiunea cu pași a fost salvată",
+  "EYEBROW": "Supratitlu",
+  "HEADING": "Titlu",
+  "STEP": "Pasul",
+  "STEP_TEXT": "Text",
+  "ADD_STEP": "Adaugă pas",
+  "MOVE_UP": "Mută în sus",
+  "MOVE_DOWN": "Mută în jos",
+  "DELETE_STEP_MESSAGE": "Sigur doriți să ștergeți acest pas? Va fi șters în toate limbile."
 }

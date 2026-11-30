@@ -1,1 +1,0 @@
-import{nt as e}from"./runtime-core.esm-bundler-tnVo2t4E.js";import{m as t}from"./vue-router-_lsnN2ZT.js";import{t as n}from"./useNotify-CiYXR6lK.js";function r(){let r=e(!1),i=n();async function a(e){r.value=!0;try{return await e()}catch(e){e instanceof t&&e.status===401||i.error(`SOMETHING_WENT_WRONG`);return}finally{r.value=!1}}return{busy:r,run:a}}export{r as t};

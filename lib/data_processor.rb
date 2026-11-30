@@ -17,6 +17,7 @@ class DataProcessor
       collections: Admin::Collection.all,
       colors: Admin::Color.all,
       contactGroups: Admin::ContactGroup.all,
+      stepsSection: export_steps_section,
       productInfo: Admin::ProductInfo.first,
       sizes: Admin::Size.all,
       sliders: Admin::Slider.all,
@@ -34,7 +35,44 @@ class DataProcessor
       import_sliders(data['sliders'])                       unless data['sliders'].nil?
       import_social_networkings(data['socialNetworkings'])  unless data['socialNetworkings'].nil?
       import_product_info(data['productInfo'])              unless data['productInfo'].nil?
+      import_steps_section(data['stepsSection'])            unless data['stepsSection'].nil?
       'Import has been done successfully!'
+    end
+
+    # Unlike the other records this one is exported with every translation, so a backup restores all the languages.
+    def export_steps_section
+      section = Admin::StepsSection.first
+      return nil if section.nil?
+
+      {
+        eyebrow: section.eyebrow_translations,
+        heading: section.heading_translations,
+        published: section.published,
+        steps: section.steps.map do |step|
+          { _id: step.id, title: step.title_translations, text: step.text_translations }
+        end
+      }
+    end
+
+    # The imported section is the whole section: its steps, in its order, replace the current ones.
+    def import_steps_section(steps_section)
+      record = Admin::StepsSection.first_or_create
+      record.eyebrow_translations = steps_section['eyebrow'] || record.eyebrow_translations
+      record.heading_translations = steps_section['heading'] || record.heading_translations
+      record.published = steps_section['published'] unless steps_section['published'].nil?
+
+      unless steps_section['steps'].nil?
+        existing = record.steps.index_by { |step| step.id.to_s }
+        record.steps = steps_section['steps'].map do |imported|
+          step = existing[imported.dig('_id', '$oid').to_s] || Admin::StepsSectionStep.new
+          step.id = imported['_id']['$oid'] if step.new_record? && imported['_id']
+          step.title_translations = imported['title'] || step.title_translations
+          step.text_translations = imported['text'] || step.text_translations
+          step
+        end
+      end
+
+      record.save
     end
 
     def import_colors(colors)
