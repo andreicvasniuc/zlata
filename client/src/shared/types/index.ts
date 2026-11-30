@@ -42,6 +42,20 @@ export interface ProductInfo {
   delivery_text?: string | null
 }
 
+// the numbered steps section of the home page; the texts are in the current locale
+export interface StepsSectionStep {
+  id: Id
+  title?: string | null
+  text?: string | null
+}
+
+export interface StepsSection {
+  eyebrow?: string | null
+  heading?: string | null
+  published?: boolean | null
+  steps: StepsSectionStep[]
+}
+
 export interface Collection {
   id: Id
   name: string

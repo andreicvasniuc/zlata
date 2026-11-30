@@ -15,7 +15,7 @@ RSpec.describe 'Admin data export/import and the contact form', type: :request d
 
       expect(response).to have_http_status(:ok)
       data = json['data']
-      expect(data.keys).to contain_exactly('collections', 'colors', 'contactGroups', 'productInfo', 'sizes', 'sliders', 'socialNetworkings')
+      expect(data.keys).to contain_exactly('collections', 'colors', 'contactGroups', 'stepsSection', 'productInfo', 'sizes', 'sliders', 'socialNetworkings')
       expect(data['collections'].first['_id']).to match('$oid' => /\A\h{24}\z/)
       expect(data['collections'].first['products'].first['name']).to eq('Rose')
       expect(data['contactGroups'].first['contacts'].first['name']).to eq('Anna')
