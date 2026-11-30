@@ -7,6 +7,7 @@ import type {
   StepsSection,
   Product,
   ProductInfo,
+  SavedPage,
   Size,
   Slider,
   SocialNetworking,
@@ -47,6 +48,8 @@ export const productsApi = {
 }
 
 export const productInfoApi = { get: () => cached<{ product_info: ProductInfo }>('/product_info/show') }
+
+export const savedPageApi = { get: () => cached<{ saved_page: SavedPage }>('/saved_page/show') }
 
 // `null` while the section is unpublished or does not exist yet
 export const stepsSectionApi = { get: () => cached<{ steps_section: StepsSection | null }>('/steps_section/show') }

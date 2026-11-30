@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FetchError } from '@shared/api'
-import { collectionsApi } from '@shared/api/resources/public'
+import { collectionsApi, savedPageApi } from '@shared/api/resources/public'
 import ItemGrid, { type GridItem } from '../components/ItemGrid.vue'
 import PageLayout from '../components/PageLayout.vue'
 import { useLoader } from '../composables/useLoader'
@@ -23,10 +23,15 @@ const isNotFound = (reason: unknown) => reason instanceof FetchError && reason.s
 
 // The list holds only slugs and ids, so the products are read from their collections (once per collection).
 // A product that was deleted or unpublished is dropped from the list; a failed request keeps it for the next visit.
+// The intro is loaded alongside; if its request fails, only the intro is hidden.
 const { data, loading } = useLoader(async () => {
   const saved = [...wishlist.items]
   const slugs = [...new Set(saved.map((item) => item.collection))]
-  const results = await Promise.allSettled(slugs.map((slug) => collectionsApi.get(slug)))
+  const [page, ...results] = await Promise.allSettled([
+    savedPageApi.get(),
+    ...slugs.map((slug) => collectionsApi.get(slug)),
+  ])
+  const intro = page.status === 'fulfilled' ? page.value.saved_page?.intro?.trim() || undefined : undefined
 
   const gone: string[] = []
   const items: GridItem[] = []
@@ -60,18 +65,26 @@ const { data, loading } = useLoader(async () => {
 
   wishlist.removeMany(gone)
   // the most recently saved first
-  return { items: items.reverse(), failed }
+  return { items: items.reverse(), failed, intro }
 })
 
 // removing a card takes effect at once, without a new request
 const items = computed(() => (data.value?.items ?? []).filter((item) => wishlist.has(item.id)))
 const failed = computed(() => !!data.value?.failed || (!loading.value && !data.value))
+// the intro and the button are for a list with dresses in it; the empty state has its own text
+const intro = computed(() => (items.value.length ? data.value?.intro : undefined))
+// the fitting request names the dresses that are listed, in the order of the cards
+const fitting = computed(() => ({ path: localePath('/contacts'), query: { fitting: items.value.map((item) => item.name) } }))
 </script>
 
 <template>
-  <PageLayout :heading="title" :breadcrumb="[{ name: title }]" :loading="loading">
+  <PageLayout :heading="title" :breadcrumb="[{ name: title }]" :lead="intro" :loading="loading">
     <!-- the heart of a card takes it off the list, and the card goes at once -->
     <ItemGrid v-if="items.length" :items="items" />
+
+    <div v-if="items.length" class="saved-book">
+      <RouterLink :to="fitting" class="btn btn-primary" data-testid="book-saved">{{ t('BOOK_SAVED') }}</RouterLink>
+    </div>
 
     <p v-if="failed" class="saved-note" role="alert">{{ t('LOAD_FAILED') }}</p>
     <div v-else-if="!items.length" class="saved-empty" data-testid="saved-empty">
@@ -90,5 +103,9 @@ const failed = computed(() => !!data.value?.failed || (!loading.value && !data.v
 }
 .saved-empty p {
   margin-bottom: 24px;
+}
+.saved-book {
+  padding: 48px 0;
+  text-align: center;
 }
 </style>

@@ -28,6 +28,7 @@ export function useNotify() {
     deleted: (key: ItemKey) => item(key, 'DELETED'),
     published: (key: ItemKey, published: boolean) => item(key, published ? 'PUBLISHED' : 'UNPUBLISHED'),
     productInfoSaved: () => success(['PRODUCT_INFO_SAVED']),
+    savedPageSaved: () => success(['SAVED_PAGE_SAVED']),
     stepsSectionSaved: () => success(['STEPS_SECTION_SAVED']),
     instagramSectionSaved: () => success(['INSTAGRAM_SECTION_SAVED']),
     imageUploaded: () => success(['IMAGE', 'WAS', 'UPLOADED', 'SUCCESSFULLY']),

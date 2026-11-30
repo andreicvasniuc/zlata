@@ -1,0 +1,1 @@
+import{E as e,W as t,st as n}from"./runtime-core.esm-bundler-tnVo2t4E.js";import{t as r}from"./layout-B74Mrott.js";function i(i){let a=r();t(()=>a.activeSection=n(i)),e(()=>a.activeSection=void 0)}export{i as t};

@@ -8,6 +8,8 @@ defineProps<{
   heading?: string
   breadcrumb?: BreadcrumbItem[]
   loading?: boolean
+  // a short paragraph under the heading, inside the band
+  lead?: string
   // breadcrumbs only, no heading band: the product page starts with the gown (previous / next goes in `aside`)
   compact?: boolean
   // no header band and no content width: the page lays itself out (the home page)
@@ -26,6 +28,7 @@ defineProps<{
           <slot name="aside" />
         </div>
         <h1 v-if="heading && !compact">{{ heading }}</h1>
+        <p v-if="lead && !compact" class="page-lead" data-testid="page-lead">{{ lead }}</p>
       </div>
     </div>
 
@@ -42,6 +45,11 @@ defineProps<{
 </template>
 
 <style>
+.page-lead {
+  max-width: 40rem;
+  margin: 16px auto 0;
+  color: var(--color-ink-soft);
+}
 .page-band-row {
   display: flex;
   flex-wrap: wrap;
