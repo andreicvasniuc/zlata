@@ -42,6 +42,11 @@ export interface ProductInfo {
   delivery_text?: string | null
 }
 
+// the text of the Saved page, in the current locale; blank hides the intro
+export interface SavedPage {
+  intro?: string | null
+}
+
 // the numbered steps section of the home page; the texts are in the current locale
 export interface StepsSectionStep {
   id: Id

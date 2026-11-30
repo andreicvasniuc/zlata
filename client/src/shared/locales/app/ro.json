@@ -47,6 +47,7 @@
   "SHARE": "Distribuie",
   "SAVED_ITEMS": "Rochii salvate",
   "SAVED_EMPTY": "Nu ai salvat nimic încă. Apasă inima de lângă o rochie ca să o găsești aici mai târziu.",
+  "BOOK_SAVED": "Programați o probă pentru aceste rochii",
   "REMOVE_SAVED": "Elimină din salvate",
   "LINK_COPIED": "Linkul a fost copiat.",
   "SHARE_FAILED": "Ne pare rău, linkul nu a putut fi distribuit.",
@@ -61,6 +62,7 @@
   "CONTACT_EYEBROW": "Salon de mirese și angro",
   "CONTACT_INTRO": "Fie că sunteți o mireasă în căutarea unei rochii, fie un butic interesat de parteneriate angro, echipa noastră vă va răspunde în 24 de ore.",
   "INQUIRY_PREFILL": "Bună ziua! Aș dori să aflu disponibilitatea și prețul pentru „{product}”.",
+  "FITTING_PREFILL": "Bună ziua! Aș dori să mă programez la o probă pentru aceste rochii:\n{products}",
   "DETAILS_FABRIC": "Detalii și țesătură",
   "INSTAGRAM_POST": "Postare Instagram {n}",
   "DELIVERY_PAYMENT": "Livrare și plată"

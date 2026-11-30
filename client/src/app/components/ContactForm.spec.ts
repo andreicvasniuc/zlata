@@ -115,6 +115,59 @@ describe('ContactForm', () => {
     expect((long.wrapper.get('#message').element as HTMLTextAreaElement).value.length).toBeLessThan(250)
   })
 
+  describe('fitting request from the Saved page', () => {
+    const message = (wrapper: Awaited<ReturnType<typeof mountWithApp>>['wrapper']) =>
+      (wrapper.get('#message').element as HTMLTextAreaElement).value
+    const HEAD = 'Hello! I would like to book a fitting to try on these dresses:'
+
+    it('prefills the message with one dress', async () => {
+      const { wrapper } = await mountWithApp(ContactForm, { path: '/contacts?fitting=Diana' })
+
+      expect(message(wrapper)).toBe(`${HEAD}\n- Diana`)
+    })
+
+    it('lists several dresses, one per line, in the order given', async () => {
+      const { wrapper } = await mountWithApp(ContactForm, { path: '/contacts?fitting=Spenser&fitting=Diana' })
+
+      expect(message(wrapper)).toBe(`${HEAD}\n- Spenser\n- Diana`)
+    })
+
+    it('trims the names and drops the empty ones', async () => {
+      const { wrapper } = await mountWithApp(ContactForm, {
+        path: '/contacts?fitting=%20Spenser%20&fitting=&fitting=%20',
+      })
+
+      expect(message(wrapper)).toBe(`${HEAD}\n- Spenser`)
+    })
+
+    it('without usable names keeps the product prefill, or stays empty', async () => {
+      const withProduct = await mountWithApp(ContactForm, { path: '/contacts?fitting=%20&product=Diana' })
+      expect(message(withProduct.wrapper)).toContain('availability and pricing for "Diana"')
+
+      const plain = await mountWithApp(ContactForm, { path: '/contacts?fitting=' })
+      expect(message(plain.wrapper)).toBe('')
+    })
+
+    it('caps the number of names at 20 and their length at 120 characters', async () => {
+      const names = Array.from({ length: 25 }, (_, index) => `Dress${index}`)
+      const many = await mountWithApp(ContactForm, {
+        path: `/contacts?${names.map((name) => `fitting=${name}`).join('&')}`,
+      })
+      const lines = message(many.wrapper).split('\n').slice(1)
+      expect(lines).toHaveLength(20)
+      expect(lines.at(-1)).toBe('- Dress19')
+
+      const long = await mountWithApp(ContactForm, { path: `/contacts?fitting=${'x'.repeat(500)}` })
+      expect(message(long.wrapper).split('\n')[1]).toBe(`- ${'x'.repeat(120)}`)
+    })
+
+    it('wins over a product in the same URL', async () => {
+      const { wrapper } = await mountWithApp(ContactForm, { path: '/contacts?product=Diana&fitting=Spenser' })
+
+      expect(message(wrapper)).toBe(`${HEAD}\n- Spenser`)
+    })
+  })
+
   it('after a successful send the message is empty again, not prefilled', async () => {
     send.mockResolvedValue({})
     const { wrapper } = await mountWithApp(ContactForm, { path: '/contacts?product=Diana' })

@@ -20,6 +20,7 @@ Rails.application.routes.draw do
       end
 
       get 'product_info/show', to: 'product_info#show'
+      get 'saved_page/show', to: 'saved_page#show'
       get 'steps_section/show', to: 'steps_section#show'
       get 'instagram_section/show', to: 'instagram_section#show'
 
@@ -95,6 +96,7 @@ Rails.application.routes.draw do
       end
 
       resource :product_info, only: [:show, :update], controller: 'product_info'
+      resource :saved_page, only: [:show, :update], controller: 'saved_page'
       resource :steps_section, only: [:show, :update], controller: 'steps_section'
       resource :instagram_section, only: [:show, :update], controller: 'instagram_section'
 

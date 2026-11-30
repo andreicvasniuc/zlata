@@ -17,8 +17,23 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const MAX_PRODUCT_LENGTH = 120
 const product = typeof route.query.product === 'string' ? route.query.product.trim().slice(0, MAX_PRODUCT_LENGTH) : ''
 
+// The Saved page sends the dresses to book a fitting for (`?fitting=Spenser&fitting=Diana`), the same way: plain text,
+// editable, capped in number and length. It wins over `product`.
+const MAX_FITTING_NAMES = 20
+const fittingQuery = [route.query.fitting].flat()
+const fitting = fittingQuery
+  .filter((name): name is string => typeof name === 'string')
+  .map((name) => name.trim().slice(0, MAX_PRODUCT_LENGTH))
+  .filter(Boolean)
+  .slice(0, MAX_FITTING_NAMES)
+
+const prefill = () => {
+  if (fitting.length) return t('FITTING_PREFILL', { products: fitting.map((name) => `- ${name}`).join('\n') })
+  return product ? t('INQUIRY_PREFILL', { product }) : ''
+}
+
 const emptyForm = () => ({ name: '', email: '', phone: '', message: '' })
-const form = reactive({ ...emptyForm(), message: product ? t('INQUIRY_PREFILL', { product }) : '' })
+const form = reactive({ ...emptyForm(), message: prefill() })
 const touched = reactive({ name: false, email: false, phone: false, message: false })
 const emailBlurred = ref(false)
 const isSending = ref(false)

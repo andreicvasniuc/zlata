@@ -31,6 +31,7 @@ export function createAdminRouter() {
           ),
           { path: 'products', name: 'products', component: () => import('./views/ProductsView.vue') },
           { path: 'product-info', name: 'product_info', component: () => import('./views/ProductInfoView.vue') },
+          { path: 'saved-page', name: 'saved_page', component: () => import('./views/SavedPageView.vue') },
           { path: 'steps-section', name: 'steps_section', component: () => import('./views/StepsSectionView.vue') },
           {
             path: 'instagram-section',

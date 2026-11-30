@@ -20,6 +20,7 @@ class DataProcessor
       stepsSection: export_steps_section,
       instagramSection: export_instagram_section,
       productInfo: Admin::ProductInfo.first,
+      savedPage: Admin::SavedPage.first,
       sizes: Admin::Size.all,
       sliders: Admin::Slider.all,
       socialNetworkings: Admin::SocialNetworking.all
@@ -36,6 +37,7 @@ class DataProcessor
       import_sliders(data['sliders'])                       unless data['sliders'].nil?
       import_social_networkings(data['socialNetworkings'])  unless data['socialNetworkings'].nil?
       import_product_info(data['productInfo'])              unless data['productInfo'].nil?
+      import_saved_page(data['savedPage'])                  unless data['savedPage'].nil?
       import_steps_section(data['stepsSection'])            unless data['stepsSection'].nil?
       import_instagram_section(data['instagramSection'])    unless data['instagramSection'].nil?
       'Import has been done successfully!'
@@ -240,6 +242,14 @@ class DataProcessor
       record = Admin::ProductInfo.first_or_create
       ProductInfoConcern::FIELDS.each do |field|
         record.public_send("#{field}=", product_info[field.to_s] || record.public_send(field))
+      end
+      record.save
+    end
+
+    def import_saved_page(saved_page)
+      record = Admin::SavedPage.first_or_create
+      SavedPageConcern::FIELDS.each do |field|
+        record.public_send("#{field}=", saved_page[field.to_s] || record.public_send(field))
       end
       record.save
     end

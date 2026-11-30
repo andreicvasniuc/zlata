@@ -47,6 +47,7 @@
   "SHARE": "Share",
   "SAVED_ITEMS": "Saved dresses",
   "SAVED_EMPTY": "You have not saved anything yet. Tap the heart on a dress to find it here later.",
+  "BOOK_SAVED": "Book a fitting for these dresses",
   "REMOVE_SAVED": "Remove from saved",
   "LINK_COPIED": "Link copied to the clipboard.",
   "SHARE_FAILED": "Sorry, the link could not be shared.",
@@ -61,6 +62,7 @@
   "CONTACT_EYEBROW": "Bridal showroom & wholesale",
   "CONTACT_INTRO": "Whether you are a bride looking for a gown or a boutique asking about wholesale partnerships, our team will reply within 24 hours.",
   "INQUIRY_PREFILL": "Hello! I would like to inquire about availability and pricing for \"{product}\".",
+  "FITTING_PREFILL": "Hello! I would like to book a fitting to try on these dresses:\n{products}",
   "DETAILS_FABRIC": "Details & Fabric",
   "INSTAGRAM_POST": "Instagram post {n}",
   "DELIVERY_PAYMENT": "Delivery & Payment"
