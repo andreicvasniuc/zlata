@@ -23,6 +23,7 @@ const navigation = [
   { title: 'PRODUCTS', path: '/products' },
   { title: 'PRODUCT_INFO', path: '/product-info' },
   { title: 'STEPS_SECTION', path: '/steps-section' },
+  { title: 'INSTAGRAM_SECTION', path: '/instagram-section' },
   { title: 'SOCIAL_NETWORKINGS', path: '/social-networkings' },
   { title: 'CONTACT_GROUPS', path: '/contact-groups' },
   { title: 'CONTACTS', path: '/contacts' },

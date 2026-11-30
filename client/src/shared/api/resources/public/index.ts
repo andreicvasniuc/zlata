@@ -3,6 +3,7 @@ import type {
   Collection,
   Color,
   ContactGroup,
+  InstagramSection,
   StepsSection,
   Product,
   ProductInfo,
@@ -49,6 +50,11 @@ export const productInfoApi = { get: () => cached<{ product_info: ProductInfo }>
 
 // `null` while the section is unpublished or does not exist yet
 export const stepsSectionApi = { get: () => cached<{ steps_section: StepsSection | null }>('/steps_section/show') }
+
+// `null` while the section is unpublished or does not exist yet
+export const instagramSectionApi = {
+  get: () => cached<{ instagram_section: InstagramSection | null }>('/instagram_section/show'),
+}
 
 export const sizesApi = { list: () => cached<{ sizes: Size[] }>('/sizes/list') }
 export const colorsApi = { list: () => cached<{ colors: Color[] }>('/colors/list') }

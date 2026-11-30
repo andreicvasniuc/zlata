@@ -21,6 +21,7 @@ Rails.application.routes.draw do
 
       get 'product_info/show', to: 'product_info#show'
       get 'steps_section/show', to: 'steps_section#show'
+      get 'instagram_section/show', to: 'instagram_section#show'
 
       resources :sizes, only: [] do
         get :list, on: :collection
@@ -95,6 +96,7 @@ Rails.application.routes.draw do
 
       resource :product_info, only: [:show, :update], controller: 'product_info'
       resource :steps_section, only: [:show, :update], controller: 'steps_section'
+      resource :instagram_section, only: [:show, :update], controller: 'instagram_section'
 
       resources :data, only: [] do
         post :export, on: :collection

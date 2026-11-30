@@ -150,5 +150,18 @@
   "ADD_STEP": "Add step",
   "MOVE_UP": "Move up",
   "MOVE_DOWN": "Move down",
-  "DELETE_STEP_MESSAGE": "Are you sure you want to delete this step? It will be deleted in all languages."
+  "DELETE_STEP_MESSAGE": "Are you sure you want to delete this step? It will be deleted in all languages.",
+  "INSTAGRAM_SECTION": "Instagram section",
+  "INSTAGRAM_SECTION_HINT": "Only the first 6 tiles with an image are shown. The profile link comes from Social networks → Instagram.",
+  "INSTAGRAM_SECTION_IMAGE_HINT": "Use image URLs from your own image hosting, not links copied from Instagram, which expire.",
+  "INSTAGRAM_SECTION_LANGUAGES_HINT": "Texts are saved for the selected language. Adding, removing or reordering tiles, the URLs and publishing apply to all languages.",
+  "INSTAGRAM_SECTION_SAVED": "The Instagram section was saved",
+  "LINK_LABEL": "Link label",
+  "TILE": "Tile",
+  "ADD_TILE": "Add tile",
+  "IMAGE_URL": "Image URL",
+  "POST_URL": "Post URL",
+  "ALT_TEXT": "Alt text",
+  "INVALID_WEB_URL": "Enter an address that starts with http:// or https://",
+  "DELETE_TILE_MESSAGE": "Are you sure you want to delete this tile? It will be deleted in all languages."
 }

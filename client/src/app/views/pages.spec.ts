@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   productsApi: { topList: vi.fn() },
   productInfoApi: { get: vi.fn() },
   stepsSectionApi: { get: vi.fn() },
+  instagramSectionApi: { get: vi.fn() },
   sizesApi: { list: vi.fn() },
   colorsApi: { list: vi.fn() },
   slidersApi: { home: vi.fn() },
@@ -70,6 +71,7 @@ beforeEach(() => {
   api.sizesApi.list.mockResolvedValue({ sizes: [{ id: 's1', name: '42' }] })
   api.productInfoApi.get.mockResolvedValue({ product_info: {} })
   api.stepsSectionApi.get.mockResolvedValue({ steps_section: null })
+  api.instagramSectionApi.get.mockResolvedValue({ instagram_section: null })
 })
 afterEach(() => {
   vi.clearAllMocks()
@@ -189,6 +191,96 @@ describe('home page: steps section', () => {
 
     expect(wrapper.find('[data-testid="steps-section"]').exists()).toBe(false)
     expect(wrapper.find('.top-products').exists()).toBe(true)
+  })
+})
+
+describe('home page: Instagram section', () => {
+  const section = {
+    published: true,
+    heading: 'Follow us on Instagram',
+    link_label: 'Instagram',
+    tiles: [
+      { id: 'a', image_url: 'https://img.example.test/a.jpg', post_url: 'https://www.instagram.com/p/a/', alt: 'A' },
+      { id: 'b', image_url: 'https://img.example.test/b.jpg', alt: 'B' },
+    ],
+  }
+  const instagram = { name: 'Instagram', url: 'https://www.instagram.com/zlata/', css_class: 'ti-instagram' }
+
+  beforeEach(() => {
+    api.slidersApi.home.mockResolvedValue({})
+    api.productsApi.topList.mockResolvedValue({ products: [] })
+  })
+
+  it('comes after the steps section, as the last block', async () => {
+    api.stepsSectionApi.get.mockResolvedValue({
+      steps_section: { published: true, heading: 'Heading', steps: [{ id: 'a', title: 'Choose' }] },
+    })
+    api.instagramSectionApi.get.mockResolvedValue({ instagram_section: section })
+    const { wrapper } = await mountWithApp(HomeView)
+
+    const sections = wrapper.findAll('section').map((element) => element.classes()[0])
+    expect(sections.indexOf('instagram-section')).toBe(sections.indexOf('steps-section') + 1)
+    expect(sections.at(-1)).toBe('instagram-section')
+  })
+
+  it('takes the handle and the link from the Instagram social network', async () => {
+    api.instagramSectionApi.get.mockResolvedValue({ instagram_section: section })
+    api.socialNetworkingsApi.list.mockResolvedValue({
+      social_networkings: [{ name: 'Telegram', url: 'https://t.me/zlata', css_class: 'ti-telegram' }, instagram],
+    })
+    const { wrapper } = await mountWithApp(HomeView)
+
+    const root = wrapper.get('[data-testid="instagram-section"]')
+    expect(root.get('.eyebrow').text()).toBe('@zlata')
+    expect(root.get('h2').text()).toBe('Follow us on Instagram')
+    expect(root.get('[data-testid="instagram-profile-link"]').attributes('href')).toBe(instagram.url)
+    const links = root.findAll('.instagram-tile').map((tile) => tile.attributes('href'))
+    expect(links).toEqual(['https://www.instagram.com/p/a/', instagram.url])
+  })
+
+  it('shows just the photos when there is no Instagram social network', async () => {
+    api.instagramSectionApi.get.mockResolvedValue({ instagram_section: section })
+    const { wrapper } = await mountWithApp(HomeView)
+
+    const root = wrapper.get('[data-testid="instagram-section"]')
+    expect(root.find('.eyebrow').exists()).toBe(false)
+    expect(root.find('[data-testid="instagram-profile-link"]').exists()).toBe(false)
+    expect(root.findAll('img')).toHaveLength(2)
+    expect(root.findAll('a.instagram-tile').map((tile) => tile.attributes('href'))).toEqual([
+      'https://www.instagram.com/p/a/',
+    ])
+  })
+
+  it('is hidden when the API returns null (unpublished or missing)', async () => {
+    api.socialNetworkingsApi.list.mockResolvedValue({ social_networkings: [instagram] })
+    const { wrapper } = await mountWithApp(HomeView)
+
+    expect(wrapper.find('[data-testid="instagram-section"]').exists()).toBe(false)
+    expect(wrapper.find('.top-products').exists()).toBe(true)
+  })
+
+  it('is hidden when the request fails, and the rest of the page is still there', async () => {
+    api.instagramSectionApi.get.mockRejectedValue(new Error('boom'))
+    const { wrapper } = await mountWithApp(HomeView)
+
+    expect(wrapper.find('[data-testid="instagram-section"]').exists()).toBe(false)
+    expect(wrapper.find('.top-products').exists()).toBe(true)
+  })
+
+  it('still shows the photos when the social networks fail to load', async () => {
+    api.instagramSectionApi.get.mockResolvedValue({ instagram_section: section })
+    api.socialNetworkingsApi.list.mockRejectedValue(new Error('boom'))
+    const { wrapper } = await mountWithApp(HomeView)
+
+    expect(wrapper.findAll('[data-testid="instagram-section"] img')).toHaveLength(2)
+    expect(wrapper.find('[data-testid="instagram-section"] .eyebrow').exists()).toBe(false)
+  })
+
+  it('shows nothing when no tile has an image', async () => {
+    api.instagramSectionApi.get.mockResolvedValue({ instagram_section: { ...section, tiles: [{ id: 'a' }] } })
+    const { wrapper } = await mountWithApp(HomeView)
+
+    expect(wrapper.find('[data-testid="instagram-section"]').exists()).toBe(false)
   })
 })
 
