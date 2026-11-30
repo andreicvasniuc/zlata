@@ -19,6 +19,8 @@ export interface Product {
   id: Id
   name: string
   description?: string
+  // text of the "Details & Fabric" section of the product page; blank means the site-wide default (ProductInfo)
+  details_text?: string | null
   published: boolean
   is_top?: boolean
   size_ids: Id[]
@@ -32,6 +34,12 @@ export interface Product {
   cover_image?: ImageFile
   created_at?: string
   updated_at?: string
+}
+
+// the site-wide texts of the product page: the default for "Details & Fabric", the only text of "Delivery & Payment"
+export interface ProductInfo {
+  details_text?: string | null
+  delivery_text?: string | null
 }
 
 export interface Collection {

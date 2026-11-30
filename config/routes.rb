@@ -19,6 +19,8 @@ Rails.application.routes.draw do
         get :top_list, on: :collection
       end
 
+      get 'product_info/show', to: 'product_info#show'
+
       resources :sizes, only: [] do
         get :list, on: :collection
       end
@@ -89,6 +91,8 @@ Rails.application.routes.draw do
           post :upload_image, on: :member
         end
       end
+
+      resource :product_info, only: [:show, :update], controller: 'product_info'
 
       resources :data, only: [] do
         post :export, on: :collection

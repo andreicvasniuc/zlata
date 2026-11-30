@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { collectionsApi, colorsApi, sizesApi } from '@shared/api/resources/public'
-import type { Collection } from '@shared/types'
+import { collectionsApi, colorsApi, productInfoApi, sizesApi } from '@shared/api/resources/public'
+import type { Collection, ProductInfo } from '@shared/types'
 import NotFoundContent from '../components/NotFoundContent.vue'
 import PageLayout from '../components/PageLayout.vue'
 import ProductDetails, { type ProductWithExtras } from '../components/ProductDetails.vue'
@@ -20,13 +20,19 @@ interface Loaded {
   collection: Collection
   product: ProductWithExtras
   index: number
+  infoDefaults?: ProductInfo
 }
 
 const { data, loading, notFound, failed } = useLoader<Loaded>(async () => {
-  const [{ collection }, { colors }, { sizes }] = await Promise.all([
+  const [{ collection }, { colors }, { sizes }, infoDefaults] = await Promise.all([
     collectionsApi.get(String(route.params.collection)),
     colorsApi.list(),
     sizesApi.list(),
+    // the sections are optional: without the defaults they show only the texts of the product
+    productInfoApi.get().then(
+      ({ product_info }) => product_info,
+      () => undefined,
+    ),
   ])
   // only published products take part in the site, including the previous / next navigation
   const products = (collection?.products ?? []).filter((item) => item.published)
@@ -40,7 +46,7 @@ const { data, loading, notFound, failed } = useLoader<Loaded>(async () => {
     colors: (colors ?? []).filter((color) => found.color_ids?.includes(color.id)),
     sizes: (sizes ?? []).filter((size) => found.size_ids?.includes(size.id)),
   }
-  return { collection: { ...collection, products }, product, index }
+  return { collection: { ...collection, products }, product, index, infoDefaults }
 })
 
 const missing = computed(() => notFound.value || failed.value)
@@ -81,6 +87,7 @@ const breadcrumb = computed(() => {
       :product="data.product"
       :collection-name="data.collection.name"
       :collection-slug="data.collection.slug"
+      :info-defaults="data.infoDefaults"
     />
   </PageLayout>
 </template>

@@ -18,10 +18,12 @@ class Admin::Product
   def create_for_all_locales
     saved_name = self.name
     saved_description = self.description
+    saved_details_text = self.details_text
     
     LocaleLooper.run do
       self.name = saved_name
       self.description = saved_description
+      self.details_text = saved_details_text
     end
 
     self.save

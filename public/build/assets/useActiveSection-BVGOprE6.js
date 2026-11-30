@@ -1,1 +1,0 @@
-import{Tt as e,W as t,ct as n}from"./useApi-CUWMwLLw-CdB9agTY.js";import{t as r}from"./layout-Dr7jStbz.js";function i(i){let a=r();n(()=>a.activeSection=e(i)),t(()=>a.activeSection=void 0)}export{i as t};

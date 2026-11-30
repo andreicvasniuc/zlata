@@ -12,6 +12,7 @@ import ProductView from './ProductView.vue'
 const api = vi.hoisted(() => ({
   collectionsApi: { dresses: vi.fn(), accessories: vi.fn(), get: vi.fn() },
   productsApi: { topList: vi.fn() },
+  productInfoApi: { get: vi.fn() },
   sizesApi: { list: vi.fn() },
   colorsApi: { list: vi.fn() },
   slidersApi: { home: vi.fn() },
@@ -66,6 +67,7 @@ beforeEach(() => {
     ],
   })
   api.sizesApi.list.mockResolvedValue({ sizes: [{ id: 's1', name: '42' }] })
+  api.productInfoApi.get.mockResolvedValue({ product_info: {} })
 })
 afterEach(() => {
   vi.clearAllMocks()
@@ -434,6 +436,51 @@ describe('contacts page', () => {
     const { wrapper } = await mountWithApp(ContactsView, { path: '/contacts?product=Diana' })
 
     expect((wrapper.get('#message').element as HTMLTextAreaElement).value).toContain('"Diana"')
+  })
+})
+
+describe('product info sections', () => {
+  const sections = (wrapper: { findAll: (selector: string) => { text: () => string }[] }) =>
+    wrapper.findAll('.info-section .info-text').map((text) => text.text())
+
+  it('shows the own details text of a product and the site-wide delivery text, both collapsed', async () => {
+    api.productInfoApi.get.mockResolvedValue({
+      product_info: { details_text: 'Default fabric', delivery_text: 'Default delivery' },
+    })
+    api.collectionsApi.get.mockResolvedValue({
+      collection: collection({ products: [product('anna', { details_text: 'Lace from Calais' })] }),
+    })
+    const { wrapper } = await mountWithApp(ProductView, { path: '/queen/anna' })
+
+    expect(sections(wrapper)).toEqual(['Lace from Calais', 'Default delivery'])
+    expect(wrapper.findAll('details').every((details) => !(details.element as HTMLDetailsElement).open)).toBe(true)
+  })
+
+  it('shows the default details text for a product without its own', async () => {
+    api.productInfoApi.get.mockResolvedValue({ product_info: { details_text: 'Default fabric' } })
+    api.collectionsApi.get.mockResolvedValue({ collection: collection() })
+    const { wrapper } = await mountWithApp(ProductView, { path: '/queen/anna' })
+
+    expect(sections(wrapper)).toEqual(['Default fabric'])
+  })
+
+  it('still shows the page, with the own details text only, when the site-wide texts fail to load', async () => {
+    api.productInfoApi.get.mockRejectedValue(new Error('boom'))
+    api.collectionsApi.get.mockResolvedValue({
+      collection: collection({ products: [product('anna', { details_text: 'Own details' })] }),
+    })
+    const { wrapper } = await mountWithApp(ProductView, { path: '/queen/anna' })
+
+    expect(wrapper.find('h1').text()).toBe('ANNA')
+    // no delivery text without the site-wide texts
+    expect(sections(wrapper)).toEqual(['Own details'])
+  })
+
+  it('has no sections when there are no texts at all', async () => {
+    api.collectionsApi.get.mockResolvedValue({ collection: collection() })
+    const { wrapper } = await mountWithApp(ProductView, { path: '/queen/anna' })
+
+    expect(wrapper.find('.info-sections').exists()).toBe(false)
   })
 })
 
