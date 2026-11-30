@@ -1,5 +1,5 @@
 import { currentLocale, publicApi } from '../../index'
-import type { Collection, Color, ContactGroup, Product, Size, Slider, SocialNetworking } from '../../../types'
+import type { Collection, Color, ContactGroup, Product, ProductInfo, Size, Slider, SocialNetworking } from '../../../types'
 
 // Wrappers for the public `/(:locale)/api/...` endpoints. Reads are cached per locale for the life of the page
 // (the old site did the same with `cache: true`); a failed request is not cached.
@@ -34,6 +34,8 @@ export const collectionsApi = {
 export const productsApi = {
   topList: () => cached<{ products: Product[] }>('/products/top_list'),
 }
+
+export const productInfoApi = { get: () => cached<{ product_info: ProductInfo }>('/product_info/show') }
 
 export const sizesApi = { list: () => cached<{ sizes: Size[] }>('/sizes/list') }
 export const colorsApi = { list: () => cached<{ colors: Color[] }>('/colors/list') }

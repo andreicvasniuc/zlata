@@ -60,5 +60,7 @@
   "ACTION_CHAT": "Chat",
   "CONTACT_EYEBROW": "Bridal showroom & wholesale",
   "CONTACT_INTRO": "Whether you are a bride looking for a gown or a boutique asking about wholesale partnerships, our team will reply within 24 hours.",
-  "INQUIRY_PREFILL": "Hello! I would like to inquire about availability and pricing for \"{product}\"."
+  "INQUIRY_PREFILL": "Hello! I would like to inquire about availability and pricing for \"{product}\".",
+  "DETAILS_FABRIC": "Details & Fabric",
+  "DELIVERY_PAYMENT": "Delivery & Payment"
 }

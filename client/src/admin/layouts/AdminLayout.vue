@@ -21,6 +21,7 @@ const navigation = [
   { title: 'DASHBOARD', path: '/dashboard' },
   { title: 'COLLECTIONS', path: '/collections' },
   { title: 'PRODUCTS', path: '/products' },
+  { title: 'PRODUCT_INFO', path: '/product-info' },
   { title: 'SOCIAL_NETWORKINGS', path: '/social-networkings' },
   { title: 'CONTACT_GROUPS', path: '/contact-groups' },
   { title: 'CONTACTS', path: '/contacts' },

@@ -17,6 +17,7 @@ class DataProcessor
       collections: Admin::Collection.all,
       colors: Admin::Color.all,
       contactGroups: Admin::ContactGroup.all,
+      productInfo: Admin::ProductInfo.first,
       sizes: Admin::Size.all,
       sliders: Admin::Slider.all,
       socialNetworkings: Admin::SocialNetworking.all
@@ -32,6 +33,7 @@ class DataProcessor
       import_contact_groups(data['contactGroups'])          unless data['contactGroups'].nil?
       import_sliders(data['sliders'])                       unless data['sliders'].nil?
       import_social_networkings(data['socialNetworkings'])  unless data['socialNetworkings'].nil?
+      import_product_info(data['productInfo'])              unless data['productInfo'].nil?
       'Import has been done successfully!'
     end
 
@@ -78,6 +80,7 @@ class DataProcessor
             productRecord.description = product['description'] || productRecord.description
             productRecord.published = product['published'] || productRecord.published
             productRecord.is_top = product['is_top'] || productRecord.is_top
+            productRecord.details_text = product['details_text'] || productRecord.details_text
             productRecord.price = product['price'] || productRecord.price
             productRecord.currency = product['currency'] || productRecord.currency
             productRecord.size_ids = product['size_ids'] || productRecord.size_ids
@@ -154,6 +157,14 @@ class DataProcessor
 
         slider['record'].save
       end
+    end
+
+    def import_product_info(product_info)
+      record = Admin::ProductInfo.first_or_create
+      ProductInfoConcern::FIELDS.each do |field|
+        record.public_send("#{field}=", product_info[field.to_s] || record.public_send(field))
+      end
+      record.save
     end
 
     def import_social_networkings(socialNetworkings)

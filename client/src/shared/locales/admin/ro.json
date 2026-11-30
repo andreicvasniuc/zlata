@@ -131,5 +131,13 @@
   "EXPORT_FAILED": "Exportul a eșuat",
   "SOMETHING_WENT_WRONG": "Ceva nu a funcționat. Încercați din nou.",
   "PRICE": "Preț",
-  "CURRENCY": "Monedă"
+  "CURRENCY": "Monedă",
+  "PRODUCT_INFO": "Textele paginii produsului",
+  "PRODUCT_INFO_HINT": "Textul implicit „Detalii și țesătură” apare la produsele fără text propriu. Textul „Livrare și plată” apare la fiecare produs. Fiecare limbă se editează separat.",
+  "PRODUCT_INFO_SAVED": "Textele paginii produsului au fost salvate",
+  "DETAILS_FABRIC": "Detalii și țesătură",
+  "DELIVERY_PAYMENT": "Livrare și plată",
+  "SAVE": "Salvează",
+  "DEFAULT_DETAILS_FABRIC": "Detalii și țesătură implicite",
+  "ENTER_DETAILS_TEXT": "Lăsați gol pentru a afișa textul implicit"
 }
