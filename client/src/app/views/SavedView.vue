@@ -105,7 +105,7 @@ const fitting = computed(() => ({ path: localePath('/contacts'), query: { fittin
   margin-bottom: 24px;
 }
 .saved-book {
-  padding: 48px 0;
+  margin-top: 48px;
   text-align: center;
 }
 </style>
