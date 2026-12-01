@@ -73,7 +73,7 @@ const linkLabel = computed(() => filled(props.linkLabel))
           rel="noopener noreferrer"
           data-testid="instagram-profile-link"
         >
-          {{ linkLabel }}
+          {{ linkLabel }} ↗
         </a>
       </header>
 
@@ -100,6 +100,7 @@ const linkLabel = computed(() => filled(props.linkLabel))
 <style>
 .instagram-section {
   padding: 72px 0 80px;
+  border-top: 1px solid var(--color-border);
 }
 .instagram-head {
   display: flex;
@@ -107,13 +108,12 @@ const linkLabel = computed(() => filled(props.linkLabel))
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px 24px;
-  margin-bottom: 40px;
+  margin-bottom: 36px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-border);
 }
 .instagram-head h2 {
   margin: 0;
-}
-.instagram-head .text-link {
-  margin-bottom: 6px;
 }
 .instagram-grid {
   display: grid;

@@ -41,7 +41,7 @@ describe('InstagramSection', () => {
     expect(wrapper.get('.eyebrow').text()).toBe('@zlata_weddingfashion')
     expect(wrapper.get('h2').text()).toBe('Follow us on Instagram')
     const link = wrapper.get('[data-testid="instagram-profile-link"]')
-    expect(link.text()).toBe('Instagram')
+    expect(link.text()).toBe('Instagram ↗')
     expect(link.attributes('href')).toBe(PROFILE)
     expect(link.attributes('target')).toBe('_blank')
     expect(link.attributes('rel')).toBe('noopener noreferrer')
