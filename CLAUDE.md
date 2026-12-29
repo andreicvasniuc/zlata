@@ -46,4 +46,4 @@ Heroku uses only the classic Ruby buildpack and never builds the frontend. Any c
 
 - The API must stay compatible with the old app's responses. `script/api_snapshot.rb` records and compares responses (see README, "Checking the API against the old version").
 - Playwright e2e specs create and delete `e2e-`-prefixed records in the local dev database.
-- Deploy: `.\deploy.ps1` pushes the committed state of `develop` to Heroku app `zlata-weddingfashion`. Deploying to production is outward-facing, so confirm with the user first.
+- Deploy: `.\deploy.ps1` pushes the committed state of `develop` to Heroku app `zlata` (region `eu`, database on Atlas AWS eu-west-1). Deploying to production is outward-facing, so confirm with the user first.

@@ -2,6 +2,8 @@
 
 _Last updated: 2026-10-31. Decisions and target versions live in [UPGRADE_PLAN.md](UPGRADE_PLAN.md)._
 
+> **Update 2026-12-29:** production now runs as the Heroku app **`zlata`** in region **`eu`**, with Atlas M0 in AWS eu-west-1. The app and cluster named below (`zlata-weddingfashion`, the old heroku-16 `zlata`, the US cluster) no longer exist. See [EU_REGION_MIGRATION_PLAN.md](EU_REGION_MIGRATION_PLAN.md).
+
 **Start condition:** the [definition of done](UPGRADE_PLAN.md#6-definition-of-done--ready-to-deploy) in the upgrade plan is met on branch `upgrade/rails-8`.
 
 **Approach:** deploy the upgraded app to a **new Heroku app** (classic Ruby buildpack, stack **heroku-26**) next to the current one, verify it on its `*.herokuapp.com` URL against a test database, switch it to the production database, then **move the domain**. The old app stays untouched as the rollback.
