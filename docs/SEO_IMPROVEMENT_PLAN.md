@@ -32,7 +32,7 @@ _Created: 2026-12-29. Based on the code at `fcb059f` and checks of the live site
 
 **Google Search Console** shows indexed pages, search queries and clicks. It needs no code.
 
-- [ ] Verify the whole domain with a DNS TXT record
+- [ ] Verify `https://zlata-weddingfashion.com/` as a URL-prefix property with the HTML file in `public/` (keep the file). A DNS TXT record isn't possible: the DNS provider refuses a TXT record on `@` while the Heroku CNAME is there
 - [ ] Submit `https://zlata-weddingfashion.com/sitemap.xml`
 - [ ] Export a baseline before Phase 1 is released: indexed pages, queries, clicks by language
 

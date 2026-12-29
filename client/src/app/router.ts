@@ -9,6 +9,7 @@ export interface PageComponents {
   home: Loader
   collectionList: Loader
   contacts: Loader
+  privacy: Loader
   saved: Loader
   collection: Loader
   product: Loader
@@ -19,6 +20,7 @@ const lazyComponents: PageComponents = {
   home: () => import('./views/HomeView.vue'),
   collectionList: () => import('./views/CollectionListView.vue'),
   contacts: () => import('./views/ContactsView.vue'),
+  privacy: () => import('./views/PrivacyView.vue'),
   saved: () => import('./views/SavedView.vue'),
   collection: () => import('./views/CollectionView.vue'),
   product: () => import('./views/ProductView.vue'),
@@ -43,6 +45,8 @@ export function buildRoutes(components: PageComponents = lazyComponents): RouteR
       component: components.collectionList,
     },
     { path: 'contacts', name: `contacts${suffix}`, meta: { page: 'contacts' }, component: components.contacts },
+    // before `:collection`, which would take "privacy" for a collection
+    { path: 'privacy', name: `privacy${suffix}`, meta: { page: 'privacy' }, component: components.privacy },
     // before `:collection`, which would take "saved" for a collection
     { path: 'saved', name: `saved${suffix}`, meta: { page: 'saved' }, component: components.saved },
     {

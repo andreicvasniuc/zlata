@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { socialNetworkingsApi } from '@shared/api/resources/public'
+import { networkLabel, trackEvent } from '../analytics'
 import { useLoader } from '../composables/useLoader'
 
 // "Ask on Instagram" / "Ask on Telegram": a link for each of these networks the site has set up in the admin.
@@ -21,6 +22,7 @@ const links = computed(() => (data.value ?? []).filter((item) => item.css_class 
       class="btn btn-outline btn-block"
       target="_blank"
       rel="noopener noreferrer"
+      @click="trackEvent('social_click', { network: networkLabel(link), placement: 'product' })"
     >
       {{ t('ASK_ON', { network: link.name }) }}
     </a>

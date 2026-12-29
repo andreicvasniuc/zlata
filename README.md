@@ -130,6 +130,7 @@ Runs the app the way Heroku does (`RAILS_ENV=production`, no development gems, c
 | `SECRET_KEY_BASE` | Rails secret; also signs the admin JWTs |
 | `RAILS_ENV`, `RACK_ENV`, `LANG` | `production`, `production`, `en_US.UTF-8` on Heroku. `RAILS_SERVE_STATIC_FILES` is no longer needed |
 | `gmail_username`, `gmail_password`, `to_email` | Contact form email (Gmail SMTP) |
+| `GA_MEASUREMENT_ID` | GA4 measurement ID (`G-…`). Set only on production: without it the public site has no analytics code, consent banner or events. See `docs/SEO_IMPROVEMENT_PLAN.md`, Phase 0 |
 | `FORCE_SSL` | Set to `false` to disable the HTTPS redirect (local production runs only) |
 | `MONGO_URI`, `MONGO_TEST_URI` | MongoDB for development and tests (set by `docker-compose.yml`) |
 

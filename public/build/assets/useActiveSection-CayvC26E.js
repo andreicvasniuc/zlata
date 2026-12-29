@@ -1,1 +1,0 @@
-import{Y as e,_t as r,st as n}from"./vue-router-r5PFhKDG.js";import{t}from"./layout-k8WnpucK.js";function i(i){let a=t();n(()=>a.activeSection=r(i)),e(()=>a.activeSection=void 0)}export{i as t};

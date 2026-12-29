@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { contactsApi } from '@shared/api/resources/public'
+import { trackEvent } from '../analytics'
 import { useNotifier } from '../stores/notifier'
 
 const { t } = useI18n()
@@ -67,6 +68,10 @@ async function send() {
       message: form.message.trim(),
     })
     notifier.success(t('MESSAGE_SENT'))
+    trackEvent('generate_lead', {
+      method: 'contact_form',
+      form_type: fitting.length ? 'fitting' : product ? 'product' : 'contacts',
+    })
     reset()
   } catch {
     // what was typed stays, so it can be sent again

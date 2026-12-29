@@ -6,6 +6,7 @@ import './styles/site.css'
 import { createAppI18n } from '@shared/i18n'
 import { resolveLocale } from '@shared/i18n/locale'
 import App from './App.vue'
+import { initAnalytics } from './analytics'
 import { setLocaleKey } from './locale'
 import { createAppRouter } from './router'
 import { useWishlist, WISHLIST_KEY } from './stores/wishlist'
@@ -13,6 +14,7 @@ import { useWishlist, WISHLIST_KEY } from './stores/wishlist'
 async function bootstrap() {
   const app = createApp(App)
   const router = createAppRouter()
+  initAnalytics(router)
   const { i18n, setLocale } = createAppI18n('app')
 
   const pinia = createPinia()

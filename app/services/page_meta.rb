@@ -1,13 +1,13 @@
 # Resolves a public URL path to the meta data of the HTML shell: title, description, Open Graph image, canonical URL,
 # hreflang alternates, the price of a product (Open Graph and schema.org JSON-LD) and the HTTP status (404 for an unknown or unpublished collection/product).
 #
-# Paths: `/(:locale)`, `/collections`, `/accessories`, `/contacts`, `/:collection`, `/:collection/:product`.
+# Paths: `/(:locale)`, `/collections`, `/accessories`, `/contacts`, `/privacy`, `/:collection`, `/:collection/:product`.
 # One query per request, and only for collection and product pages.
 class PageMeta
   LOCALES = %w[en ua ru ro].freeze
   DEFAULT_LOCALE = "ua".freeze
   SECTIONS = { "collections" => "all_collections", "accessories" => "all_accessories", "contacts" => "contacts",
-               "saved" => "saved" }.freeze
+               "privacy" => "privacy", "saved" => "saved" }.freeze
   # the saved list is private to a browser: no point in indexing it
   NOINDEX_SECTIONS = %w[saved].freeze
   DESCRIPTION_LENGTH = 200

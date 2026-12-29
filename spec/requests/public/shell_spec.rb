@@ -42,9 +42,9 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       expect(doc.at_css('link[rel=canonical]')['href']).to eq('http://www.example.com/en/collections')
     end
 
-    it 'covers accessories and contacts in all four locales' do
+    it 'covers accessories, contacts and the privacy policy in all four locales' do
       %w[en ua ru ro].each do |locale|
-        %w[accessories contacts].each do |page|
+        %w[accessories contacts privacy].each do |page|
           doc = shell("/#{locale}/#{page}")
 
           expect(response).to have_http_status(:ok)
@@ -76,6 +76,39 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       get '/sitemap.xml'
 
       expect(response.body).not_to include('/saved')
+    end
+  end
+
+  describe 'the privacy policy' do
+    it 'is a page of its own, not a collection, and stays indexable' do
+      doc = shell('/ro/privacy')
+
+      expect(response).to have_http_status(:ok)
+      expect(doc.at_css('title').text).to eq('Politica de confidențialitate | Zlata moda de nuntă')
+      expect(meta(doc, 'meta[name=robots]')).to be_nil
+    end
+  end
+
+  describe 'analytics' do
+    after { ENV.delete('GA_MEASUREMENT_ID') }
+
+    it 'puts nothing in the shell without GA_MEASUREMENT_ID' do
+      ENV.delete('GA_MEASUREMENT_ID')
+
+      expect(shell('/en').at_css('meta[name=ga-measurement-id]')).to be_nil
+    end
+
+    it 'passes the measurement ID to the public shell, not to the admin shell' do
+      ENV['GA_MEASUREMENT_ID'] = 'G-TEST12345'
+
+      expect(meta(shell('/en/queen'), 'meta[name=ga-measurement-id]')).to eq('G-TEST12345')
+      expect(shell('/admin').at_css('meta[name=ga-measurement-id]')).to be_nil
+    end
+
+    it 'ignores a value that is not a measurement ID' do
+      ENV['GA_MEASUREMENT_ID'] = '"><script>alert(1)</script>'
+
+      expect(shell('/en').at_css('meta[name=ga-measurement-id]')).to be_nil
     end
   end
 
@@ -201,7 +234,8 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       locs = doc.css('url > loc').map(&:text)
       expect(locs).to contain_exactly(
         'http://www.example.com/', 'http://www.example.com/collections', 'http://www.example.com/accessories',
-        'http://www.example.com/contacts', 'http://www.example.com/queen', 'http://www.example.com/queen/elayza'
+        'http://www.example.com/contacts', 'http://www.example.com/privacy', 'http://www.example.com/queen',
+        'http://www.example.com/queen/elayza'
       )
       alternates = doc.css('url').find { |url| url.at_css('loc').text.end_with?('/queen/elayza') }.css('link')
       expect(alternates.map { |link| link['hreflang'] }).to eq(%w[en ua ru ro x-default])
