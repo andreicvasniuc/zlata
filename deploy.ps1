@@ -8,14 +8,14 @@
 .PARAMETER Branch
   Branch to deploy (default: develop).
 .PARAMETER App
-  Heroku app name (default: zlata-weddingfashion).
+  Heroku app name (default: zlata).
 .PARAMETER Yes
   Do not ask for confirmation.
 #>
 [CmdletBinding()]
 param(
   [string]$Branch = 'develop',
-  [string]$App = 'zlata-weddingfashion',
+  [string]$App = 'zlata',
   [switch]$Yes
 )
 
