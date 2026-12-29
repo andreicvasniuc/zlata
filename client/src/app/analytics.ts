@@ -4,8 +4,9 @@
 //   GA_MEASUREMENT_ID variable). Without it there is no banner, no script and no events: local, test and admin.
 // - The gtag.js script is not even requested until the visitor accepts. Declining (or withdrawing) stops all events and
 //   removes the `_ga` cookies.
-// - Page views are sent by hand, once per route change (automatic ones would miss the SPA navigation and count the
-//   first page twice). Only the path is sent, never the query string.
+// - Page views: gtag.js itself reports the page that is open when it starts. Every later route change is sent by hand,
+//   once (history-change tracking is turned off in the GA4 stream, so GA does not see SPA navigation). Only the path
+//   is sent, never the query string.
 // - Events carry fixed labels only (a channel, a network, a count): never a name, email, phone or message text.
 import { computed, ref } from 'vue'
 import type { Router } from 'vue-router'
@@ -53,6 +54,9 @@ const setDisabled = (disabled: boolean) => {
 function start() {
   if (started || !measurementId) return
   started = true
+  // gtag.js sends its own page_view for the page that is open when it starts (the stream's page-load tracking can't be
+  // switched off, and `send_page_view: false` doesn't stop it), so that page must not be sent a second time
+  lastSentPath = location.pathname
   window.dataLayer = window.dataLayer ?? []
   // gtag.js reads the `arguments` object itself, so a rest parameter cannot stand in for it
   window.gtag = function gtag() {
@@ -122,7 +126,6 @@ export function setConsent(choice: Consent) {
   if (choice === 'granted') {
     setDisabled(false)
     start()
-    sendPageView()
   } else if (started) {
     setDisabled(true)
     clearAnalyticsCookies()
