@@ -66,25 +66,29 @@ describe('analytics', () => {
     expect(window.dataLayer).toBeUndefined()
   })
 
-  it('loads gtag and sends the current page once after Accept', async () => {
+  it('loads gtag after Accept and leaves the open page to gtag.js, which reports it itself', async () => {
     const { analytics, router } = await load({ id: ID })
     await router.push('/')
     analytics.setConsent('granted')
+    await router.push('/contacts')
 
     expect(analytics.bannerVisible.value).toBe(false)
     expect(localStorage.getItem(CONSENT_KEY)).toBe('granted')
     expect(gtagScripts()).toHaveLength(1)
-    expect(sentEvents()).toEqual([['event', 'page_view', { page_location: `${location.origin}/`, page_path: '/' }]])
+    expect(sentEvents()).toEqual([
+      ['event', 'page_view', { page_location: `${location.origin}/contacts`, page_path: '/contacts' }],
+    ])
   })
 
-  it('sends one page view per route change, with no query string', async () => {
+  it('sends one page view per route change after the first page, with no query string', async () => {
     const { analytics, router } = await load({ id: ID, stored: 'granted' })
     await router.push('/')
     await router.push('/contacts?product=Diana')
+    await router.push('/')
     analytics.trackEvent('generate_lead', { method: 'contact_form' })
 
     expect(sentEvents().map((call) => call[1] === 'page_view' && (call[2] as { page_path: string }).page_path)).toEqual(
-      ['/', '/contacts', false],
+      ['/contacts', '/', false],
     )
     expect(sentEvents()[2]).toEqual(['event', 'generate_lead', { method: 'contact_form' }])
   })
@@ -92,11 +96,13 @@ describe('analytics', () => {
   it('sends nothing after Decline and removes the _ga cookies', async () => {
     const { analytics, router } = await load({ id: ID, stored: 'granted' })
     await router.push('/')
+    await router.push('/contacts')
     document.cookie = '_ga=GA1.1.1; path=/'
     const before = sentEvents().length
+    expect(before).toBe(1)
 
     analytics.setConsent('denied')
-    await router.push('/contacts')
+    await router.push('/')
     analytics.trackEvent('contact_click', { channel: 'phone' })
 
     expect(sentEvents()).toHaveLength(before)

@@ -15,13 +15,13 @@
       "_textarea-Cg4KHpGD.js"
     ]
   },
-  "_ItemGrid-CaBhwNn8.js": {
-    "file": "assets/ItemGrid-CaBhwNn8.js",
+  "_ItemGrid-BIs9ezLr.js": {
+    "file": "assets/ItemGrid-BIs9ezLr.js",
     "name": "ItemGrid",
     "imports": [
       "_vue-router-CLC-f3tc.js",
       "src/app/main.ts",
-      "_usePageTitle-Bpg6pU5g.js"
+      "_usePageTitle-CtOG65Fa.js"
     ],
     "css": [
       "assets/ItemGrid-DEq33NcG.css"
@@ -46,8 +46,8 @@
       "assets/ua-BSiqwwjH.png"
     ]
   },
-  "_NotFoundContent-DTRQ_8ZD.js": {
-    "file": "assets/NotFoundContent-DTRQ_8ZD.js",
+  "_NotFoundContent-MwSux4nM.js": {
+    "file": "assets/NotFoundContent-MwSux4nM.js",
     "name": "NotFoundContent",
     "imports": [
       "_vue-router-CLC-f3tc.js",
@@ -219,8 +219,8 @@
       "src/admin/main.ts"
     ]
   },
-  "_usePageTitle-Bpg6pU5g.js": {
-    "file": "assets/usePageTitle-Bpg6pU5g.js",
+  "_usePageTitle-CtOG65Fa.js": {
+    "file": "assets/usePageTitle-CtOG65Fa.js",
     "name": "usePageTitle",
     "imports": [
       "_vue-router-CLC-f3tc.js",
@@ -826,7 +826,7 @@
     "src": "src/app/assets/logo-black.png"
   },
   "src/app/layouts/AppLayout.vue": {
-    "file": "assets/AppLayout-iukcm1Mb.js",
+    "file": "assets/AppLayout-B-DENb9V.js",
     "name": "AppLayout",
     "src": "src/app/layouts/AppLayout.vue",
     "isDynamicEntry": true,
@@ -841,7 +841,7 @@
     ]
   },
   "src/app/main.ts": {
-    "file": "assets/app-CB9Az_1D.js",
+    "file": "assets/app-CXKvasz9.js",
     "name": "app",
     "src": "src/app/main.ts",
     "isEntry": true,
@@ -863,40 +863,40 @@
     ]
   },
   "src/app/views/CollectionListView.vue": {
-    "file": "assets/CollectionListView-DKY1PpBc.js",
+    "file": "assets/CollectionListView-D9HD7tQy.js",
     "name": "CollectionListView",
     "src": "src/app/views/CollectionListView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-CLC-f3tc.js",
-      "_usePageTitle-Bpg6pU5g.js",
-      "_ItemGrid-CaBhwNn8.js",
-      "_NotFoundContent-DTRQ_8ZD.js",
+      "_usePageTitle-CtOG65Fa.js",
+      "_ItemGrid-BIs9ezLr.js",
+      "_NotFoundContent-MwSux4nM.js",
       "src/app/main.ts"
     ]
   },
   "src/app/views/CollectionView.vue": {
-    "file": "assets/CollectionView-Wx8AOw8F.js",
+    "file": "assets/CollectionView-Di9FkACe.js",
     "name": "CollectionView",
     "src": "src/app/views/CollectionView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-CLC-f3tc.js",
-      "_usePageTitle-Bpg6pU5g.js",
-      "_ItemGrid-CaBhwNn8.js",
-      "_NotFoundContent-DTRQ_8ZD.js",
+      "_usePageTitle-CtOG65Fa.js",
+      "_ItemGrid-BIs9ezLr.js",
+      "_NotFoundContent-MwSux4nM.js",
       "_useActiveSection-BwgGYNIA.js",
       "_usePriceLabel-7OeMN47C.js"
     ]
   },
   "src/app/views/ContactsView.vue": {
-    "file": "assets/ContactsView-bqlcqyuW.js",
+    "file": "assets/ContactsView-D08vaaK5.js",
     "name": "ContactsView",
     "src": "src/app/views/ContactsView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-CLC-f3tc.js",
-      "_usePageTitle-Bpg6pU5g.js",
+      "_usePageTitle-CtOG65Fa.js",
       "src/app/main.ts",
       "_notifier-DnyebspW.js"
     ],
@@ -905,44 +905,44 @@
     ]
   },
   "src/app/views/HomeView.vue": {
-    "file": "assets/HomeView-Ex3k96EB.js",
+    "file": "assets/HomeView-C6T_7OEx.js",
     "name": "HomeView",
     "src": "src/app/views/HomeView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-CLC-f3tc.js",
-      "_usePageTitle-Bpg6pU5g.js",
+      "_usePageTitle-CtOG65Fa.js",
       "_arrow-right-Cl8ZYubg.js",
       "src/app/main.ts",
-      "_ItemGrid-CaBhwNn8.js"
+      "_ItemGrid-BIs9ezLr.js"
     ],
     "css": [
       "assets/HomeView-BlgoO75T.css"
     ]
   },
   "src/app/views/PrivacyView.vue": {
-    "file": "assets/PrivacyView-l6kiAuo1.js",
+    "file": "assets/PrivacyView-C562rFD1.js",
     "name": "PrivacyView",
     "src": "src/app/views/PrivacyView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-CLC-f3tc.js",
       "src/app/main.ts",
-      "_usePageTitle-Bpg6pU5g.js"
+      "_usePageTitle-CtOG65Fa.js"
     ],
     "css": [
       "assets/PrivacyView-RJCF0GYj.css"
     ]
   },
   "src/app/views/ProductView.vue": {
-    "file": "assets/ProductView-DFk1zKix.js",
+    "file": "assets/ProductView-C9RWcIWB.js",
     "name": "ProductView",
     "src": "src/app/views/ProductView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-CLC-f3tc.js",
-      "_usePageTitle-Bpg6pU5g.js",
-      "_NotFoundContent-DTRQ_8ZD.js",
+      "_usePageTitle-CtOG65Fa.js",
+      "_NotFoundContent-MwSux4nM.js",
       "_usePriceLabel-7OeMN47C.js",
       "src/app/main.ts",
       "_notifier-DnyebspW.js",
@@ -957,14 +957,14 @@
     ]
   },
   "src/app/views/SavedView.vue": {
-    "file": "assets/SavedView-Dv5hpZnz.js",
+    "file": "assets/SavedView-By5LtOCb.js",
     "name": "SavedView",
     "src": "src/app/views/SavedView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-CLC-f3tc.js",
-      "_usePageTitle-Bpg6pU5g.js",
-      "_ItemGrid-CaBhwNn8.js",
+      "_usePageTitle-CtOG65Fa.js",
+      "_ItemGrid-BIs9ezLr.js",
       "src/app/main.ts",
       "_usePriceLabel-7OeMN47C.js"
     ],

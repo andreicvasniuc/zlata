@@ -26,24 +26,27 @@ _Created: 2026-12-29. Based on the code at `fcb059f` and checks of the live site
 - 255 published products in 12 collections. Products with a real description (over 30 characters): Ukrainian 12, English 2, Romanian 2, Russian 66. Products with a price: 12.
 - Most collection names are in English in every language. Product titles are only a name, e.g. "Diana | Zlata весільна мода".
 - 849 product photos: 841 on `i.ibb.co`, 8 on `pp.userapi.com` (VK). Many sampled files were 400 KB–1.3 MB. Several requests timed out from the test machine, including both VK photos tried; some i.ibb.co photos loaded on a retry.
-- No analytics code in the repo. Two web searches didn't return the site; Search Console is needed for the real picture.
+- No analytics code in the repo at the time of writing (added in Phase 0). Two web searches didn't return the site; Search Console is needed for the real picture.
 
 ## Phase 0: Measure first
 
 **Google Search Console** shows indexed pages, search queries and clicks. It needs no code.
 
-- [ ] Verify `https://zlata-weddingfashion.com/` as a URL-prefix property with the HTML file in `public/` (keep the file). A DNS TXT record isn't possible: the DNS provider refuses a TXT record on `@` while the Heroku CNAME is there
-- [ ] Submit `https://zlata-weddingfashion.com/sitemap.xml`
-- [ ] Export a baseline before Phase 1 is released: indexed pages, queries, clicks by language
+- [x] Verify `https://zlata-weddingfashion.com/` as a URL-prefix property with the HTML file in `public/` (keep the file). A DNS TXT record isn't possible: the DNS provider refuses a TXT record on `@` while the Heroku CNAME is there
+- [x] Submit `https://zlata-weddingfashion.com/sitemap.xml` (status "Success", 272 pages discovered)
+- [ ] ~~Export a baseline before Phase 1 is released~~ Skipped: all phases are released together, so there is no "before" period
 
 **Google Analytics 4** shows what visitors do on the site.
 
-- [ ] Create a GA4 property and a web data stream, and link it to Search Console
-- [ ] Load the tag only on the public site (`app/views/home/index.html.erb`), never in admin. Take the measurement ID from a config variable, so local and test environments send nothing
-- [ ] Add a consent banner in all four languages. Load analytics only after the visitor agrees, and let them change their choice later. The site targets Romania (EU), so confirm the consent and privacy wording with someone qualified
-- [ ] Add a privacy page that covers analytics, linked from the banner and the footer
-- [ ] Count page views when Vue changes the page, without counting the first page twice
-- [ ] Track contact form submissions and clicks on WhatsApp, Viber and email as key events. Send no names, emails, phone numbers or message texts to Google
+- [x] Create a GA4 property and a web data stream (`G-TLEK54FN0Z`)
+- [x] Link the GA4 property to Search Console, set data retention to 14 months (the privacy page says so), and turn off "Page changes based on browser history events" in the stream's enhanced measurement
+- [x] Load the tag only on the public site (`app/views/home/index.html.erb`), never in admin. Take the measurement ID from a config variable (`GA_MEASUREMENT_ID`), so local and test environments send nothing
+- [x] Add a consent banner in all four languages. Load analytics only after the visitor agrees, and let them change their choice later
+- [ ] Confirm the consent and privacy wording with someone qualified. The site targets Romania (EU)
+- [x] Add a privacy page (`/privacy`) that covers analytics, linked from the banner and the footer
+- [x] Count page views when Vue changes the page, without counting the first page twice
+- [x] Track contact form submissions (`generate_lead`), contact link clicks (`contact_click`), social link clicks (`social_click`) and fitting requests (`fitting_request`). Send no names, emails, phone numbers or message texts to Google
+- [ ] In GA4 Admin → Events, mark `generate_lead`, `contact_click` and `fitting_request` as key events once they have arrived. `generate_lead` is covered by unit tests but not yet seen on production
 
 Visitors who decline aren't counted, so use Search Console, not GA4, to judge search growth.
 
