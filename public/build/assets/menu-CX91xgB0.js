@@ -1,0 +1,1 @@
+import{F as e,R as t,Z as n,dt as r}from"./vue-router-r5PFhKDG.js";var i={viewBox:`0 0 24 24`,width:`1.2em`,height:`1.2em`},a=r({name:`lucide-menu`,render:function(r,a){return n(),t(`svg`,i,[...a[0]||=[e(`path`,{fill:`none`,stroke:`currentColor`,"stroke-linecap":`round`,"stroke-linejoin":`round`,"stroke-width":`2`,d:`M4 5h16M4 12h16M4 19h16`},null,-1)]])}});export{a as t};
