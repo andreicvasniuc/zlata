@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="app-base" content="<%= @app_base %>">
+<% if @ga_measurement_id %>
+    <meta name="ga-measurement-id" content="<%= @ga_measurement_id %>">
+<% end %>
     <title><%= @meta.title %></title>
 <% if @meta.description %>
     <meta name="description" content="<%= @meta.description %>">

@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { socialNetworkingsApi } from '@shared/api/resources/public'
 import { iconForClass } from '../icons'
+import { networkLabel, trackEvent } from '../analytics'
 import { useLoader } from '../composables/useLoader'
 
 const { t } = useI18n()
@@ -17,6 +18,7 @@ const { data } = useLoader(async () => (await socialNetworkingsApi.list()).socia
         :aria-label="socialNetworking.name"
         target="_blank"
         rel="noopener noreferrer"
+        @click="trackEvent('social_click', { network: networkLabel(socialNetworking), placement: 'footer' })"
       >
         <component :is="iconForClass(socialNetworking.css_class)" class="size-5" aria-hidden="true" />
       </a>

@@ -29,6 +29,7 @@ services:
       to_email: ${to_email:-}
       gmail_username: ${gmail_username:-}
       gmail_password: ${gmail_password:-}
+      GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
     volumes:
       - .:/app
       - bundle:/usr/local/bundle

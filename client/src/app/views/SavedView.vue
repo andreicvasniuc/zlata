@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { FetchError } from '@shared/api'
 import { collectionsApi, savedPageApi } from '@shared/api/resources/public'
 import ItemGrid, { type GridItem } from '../components/ItemGrid.vue'
+import { trackEvent } from '../analytics'
 import PageLayout from '../components/PageLayout.vue'
 import { useLoader } from '../composables/useLoader'
 import { usePageTitle } from '../composables/usePageTitle'
@@ -74,7 +75,10 @@ const failed = computed(() => !!data.value?.failed || (!loading.value && !data.v
 // the intro and the button are for a list with dresses in it; the empty state has its own text
 const intro = computed(() => (items.value.length ? data.value?.intro : undefined))
 // the fitting request names the dresses that are listed, in the order of the cards
-const fitting = computed(() => ({ path: localePath('/contacts'), query: { fitting: items.value.map((item) => item.name) } }))
+const fitting = computed(() => ({
+  path: localePath('/contacts'),
+  query: { fitting: items.value.map((item) => item.name) },
+}))
 </script>
 
 <template>
@@ -83,7 +87,13 @@ const fitting = computed(() => ({ path: localePath('/contacts'), query: { fittin
     <ItemGrid v-if="items.length" :items="items" />
 
     <div v-if="items.length" class="saved-book">
-      <RouterLink :to="fitting" class="btn btn-primary" data-testid="book-saved">{{ t('BOOK_SAVED') }}</RouterLink>
+      <RouterLink
+        :to="fitting"
+        class="btn btn-primary"
+        data-testid="book-saved"
+        @click="trackEvent('fitting_request', { item_count: items.length })"
+        >{{ t('BOOK_SAVED') }}</RouterLink
+      >
     </div>
 
     <p v-if="failed" class="saved-note" role="alert">{{ t('LOAD_FAILED') }}</p>

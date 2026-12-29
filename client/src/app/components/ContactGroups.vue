@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import type { ContactGroup } from '@shared/types'
-import { contactHref } from '../contactLink'
+import { contactChannel, contactHref } from '../contactLink'
+import { trackEvent } from '../analytics'
 
 defineProps<{ list: ContactGroup[] }>()
 
 const { t } = useI18n()
+
+const trackClick = (href: string) =>
+  trackEvent('contact_click', { channel: contactChannel(href), placement: 'contacts' })
 
 // what the link does, named for the visitor: "Send email", "Call", "Chat"
 function actionFor(href: string): string {
@@ -24,6 +28,7 @@ function actionFor(href: string): string {
           v-if="contactHref(contactGroup.css_class, contact.name)"
           :href="contactHref(contactGroup.css_class, contact.name)"
           class="contact-card-row"
+          @click="trackClick(contactHref(contactGroup.css_class, contact.name)!)"
         >
           <span class="contact-card-value">{{ contact.name }}</span>
           <span class="contact-card-action">{{ actionFor(contactHref(contactGroup.css_class, contact.name)!) }} ↗</span>

@@ -3,6 +3,7 @@ class HomeController < ApplicationController
   # (the SPA shows its not-found page).
   def index
     @app_base = "/"
+    @ga_measurement_id = ga_measurement_id
     @meta = PageMeta.new(request.path, base_url: request.base_url).call
     render :index, status: @meta.status
   end
@@ -10,4 +11,12 @@ class HomeController < ApplicationController
   # The admin SPA shell.
   def admin
   end
+
+  private
+
+    # GA4 is on only where GA_MEASUREMENT_ID is set (production); an odd value is ignored rather than put into the page.
+    def ga_measurement_id
+      id = ENV["GA_MEASUREMENT_ID"].to_s.strip
+      id if id.match?(/\AG-[A-Z0-9]{4,}\z/)
+    end
 end
