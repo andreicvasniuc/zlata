@@ -1,5 +1,5 @@
 class Admin::SlidersController < SecuredController
-  before_action :set_slider, only: [:show, :update, :destroy]
+  before_action :set_slider, only: [ :show, :update, :destroy ]
 
   # POST /admin/sliders/search
   # POST /admin/sliders/search.json
@@ -52,7 +52,7 @@ class Admin::SlidersController < SecuredController
 
     render json: @slider, status: :ok
   end
-  
+
   private
 
     def set_slider

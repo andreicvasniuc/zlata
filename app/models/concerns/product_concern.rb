@@ -1,4 +1,4 @@
-require 'active_support/concern'
+require "active_support/concern"
 
 module ProductConcern
   extend ActiveSupport::Concern
@@ -26,23 +26,23 @@ module ProductConcern
     validates :price, numericality: { only_integer: true, greater_than: 0 }, if: :price_given?
     validates :currency, inclusion: { in: CURRENCIES }, if: -> { price.present? }
 
-    default_scope -> { order(:updated_at => :desc) }
+    default_scope -> { order(updated_at: :desc) }
 
     def price_given?
       raw = price_before_type_cast
       !(raw.nil? || raw == "")
     end
 
-    def as_json(options={})
+    def as_json(options = {})
       attrs = super(options)
 
-      attrs["slug"] = self.slug;
-      attrs["collection_slug"] = self.product_collection && self.product_collection.slug;
+      attrs["slug"] = self.slug
+      attrs["collection_slug"] = self.product_collection && self.product_collection.slug
 
       self.images.each_with_index do |image, index|
         attrs["cover_image"] = attrs["images"][index] if image.is_cover
       end
-      
+
       attrs
     end
   end

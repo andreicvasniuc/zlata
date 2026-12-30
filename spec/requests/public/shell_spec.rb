@@ -27,7 +27,7 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       expect(doc.at_css('html')['lang']).to eq('uk')
       expect(doc.at_css('title').text).to eq('Zlata весільна мода')
       expect(doc.at_css('link[rel=canonical]')['href']).to eq('http://www.example.com/')
-      hreflangs = doc.css('link[rel=alternate]').to_h { |link| [link['hreflang'], link['href']] }
+      hreflangs = doc.css('link[rel=alternate]').to_h { |link| [ link['hreflang'], link['href'] ] }
       expect(hreflangs).to eq(
         'en' => 'http://www.example.com/en', 'uk' => 'http://www.example.com/', 'ru' => 'http://www.example.com/ru',
         'ro' => 'http://www.example.com/ro', 'x-default' => 'http://www.example.com/en'
@@ -247,7 +247,7 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
 
       expect(app.css('header.site-header nav.main-menu a').map { |link| link['href'] }).to eq(%w[/en /en/collections /en/accessories /en/contacts])
       expect(app.at_css('.main-menu li.active a').text.strip).to eq('Collections')
-      expect(app.css('.language-selector a').to_h { |link| [link['hreflang'], link['href']] }).to eq(
+      expect(app.css('.language-selector a').to_h { |link| [ link['hreflang'], link['href'] ] }).to eq(
         'en' => 'http://www.example.com/en/queen', 'uk' => 'http://www.example.com/queen',
         'ro' => 'http://www.example.com/ro/queen', 'ru' => 'http://www.example.com/ru/queen'
       )
@@ -265,7 +265,7 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
 
     it 'has a product page with the name as the only H1, the price, the photos, colors, sizes and the description' do
       priced = create_product(collection, 'Priced', description: 'A priced dress', price: 1200, currency: 'EUR',
-                                                    color_ids: [Admin::Color.first.id.to_s], size_ids: [Admin::Size.first.id.to_s])
+                                                    color_ids: [ Admin::Color.first.id.to_s ], size_ids: [ Admin::Size.first.id.to_s ])
       create_image(priced, 'https://img.example.test/p1.jpg')
       create_image(priced, 'https://img.example.test/p2.jpg', is_cover: true)
 
@@ -275,7 +275,7 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       expect(app.at_css('.price').text).to eq('from €1,200')
       expect(app.css('.gallery a').map { |link| link['href'] }).to eq(%w[https://img.example.test/p2.jpg https://img.example.test/p1.jpg])
       expect(app.css('.gallery img').map { |image| image['alt'] }).to eq(%w[Priced Priced])
-      expect(app.css('.extra-field').map { |field| [field.at_css('.field-label').text, field.css('.chip').map(&:text)] }).to eq(
+      expect(app.css('.extra-field').map { |field| [ field.at_css('.field-label').text, field.css('.chip').map(&:text) ] }).to eq(
         [ [ 'Colors', %w[Ivory] ], [ 'Sizes', %w[M] ] ]
       )
       expect(app.at_css('.description').text).to eq('A priced dress')
@@ -497,7 +497,7 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
 
       expect(doc.css('url > loc').map(&:text)).to match_array(
         %w[/ /collections /accessories /contacts /privacy /queen /queen/elayza].flat_map do |path|
-          [path, "/en#{path.delete_suffix('/')}", "/ru#{path.delete_suffix('/')}", "/ro#{path.delete_suffix('/')}"]
+          [ path, "/en#{path.delete_suffix('/')}", "/ru#{path.delete_suffix('/')}", "/ro#{path.delete_suffix('/')}" ]
         end.map { |path| "http://www.example.com#{path}" }
       )
       expect(response.media_type).to eq('application/xml')
@@ -505,7 +505,7 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
 
     it 'gives every language version the full set of alternates, and no `ua` code' do
       %w[/queen/elayza /en/queen/elayza /ru/queen/elayza /ro/queen/elayza].each do |path|
-        alternates = url_node("http://www.example.com#{path}").css('link').to_h { |link| [link['hreflang'], link['href']] }
+        alternates = url_node("http://www.example.com#{path}").css('link').to_h { |link| [ link['hreflang'], link['href'] ] }
 
         expect(alternates).to eq(
           'en' => 'http://www.example.com/en/queen/elayza', 'uk' => 'http://www.example.com/queen/elayza',

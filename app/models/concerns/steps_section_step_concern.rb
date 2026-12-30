@@ -1,4 +1,4 @@
-require 'active_support/concern'
+require "active_support/concern"
 
 # One step of the steps section. Its number comes from its position in the list.
 module StepsSectionStepConcern

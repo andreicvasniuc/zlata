@@ -71,7 +71,7 @@ RSpec.describe 'Home page Instagram section', type: :request do
       api_get '/ro/api/instagram_section/show'
 
       expect(json['instagram_section']['heading']).to be_nil
-      expect(json['instagram_section']['tiles'].map { |tile| tile['alt'] }).to eq([nil, nil])
+      expect(json['instagram_section']['tiles'].map { |tile| tile['alt'] }).to eq([ nil, nil ])
     end
   end
 
@@ -140,7 +140,7 @@ RSpec.describe 'Home page Instagram section', type: :request do
       end
 
       it 'editing the alt in ua leaves its en text unchanged' do
-        patch_tiles([first_tile.merge(alt: 'Перше тут'), second_tile.merge(alt: 'Друге')], locale: 'ua')
+        patch_tiles([ first_tile.merge(alt: 'Перше тут'), second_tile.merge(alt: 'Друге') ], locale: 'ua')
 
         tile = Admin::InstagramSection.first.tiles.find(first_id)
         expect(tile.alt_translations).to include('en' => 'First', 'ua' => 'Перше тут')
@@ -148,7 +148,7 @@ RSpec.describe 'Home page Instagram section', type: :request do
       end
 
       it 'updates the URLs for every locale' do
-        patch_tiles([first_tile.merge(image_url: 'https://img.example.test/new.jpg', post_url: ''), second_tile], locale: 'ua')
+        patch_tiles([ first_tile.merge(image_url: 'https://img.example.test/new.jpg', post_url: ''), second_tile ], locale: 'ua')
 
         tile = Admin::InstagramSection.first.tiles.find(first_id)
         expect(tile.image_url).to eq('https://img.example.test/new.jpg')
@@ -157,20 +157,20 @@ RSpec.describe 'Home page Instagram section', type: :request do
 
       it 'adds a tile with its alt in every locale, at the end' do
         # the existing tiles come back with their ua texts, as the admin sends them
-        patch_tiles([first_tile.merge(alt: 'Перше'), second_tile.merge(alt: 'Друге'), { image_url: 'https://img.example.test/3.jpg', post_url: 'https://instagram.com/p/3', alt: 'Third' }], locale: 'ua')
+        patch_tiles([ first_tile.merge(alt: 'Перше'), second_tile.merge(alt: 'Друге'), { image_url: 'https://img.example.test/3.jpg', post_url: 'https://instagram.com/p/3', alt: 'Third' } ], locale: 'ua')
 
         tiles = Admin::InstagramSection.first.tiles
         expect(tiles.size).to eq(3)
-        expect(tiles.last.alt_translations).to eq(locales.to_h { |locale| [locale, 'Third'] })
+        expect(tiles.last.alt_translations).to eq(locales.to_h { |locale| [ locale, 'Third' ] })
         expect(tiles.last.image_url).to eq('https://img.example.test/3.jpg')
         expect(tiles.first.alt_translations).to include('en' => 'First', 'ua' => 'Перше')
         expect(json['tiles'].last['_id']).to match('$oid' => /\A\h{24}\z/)
       end
 
       it 'removes the tiles that are missing from the list, in every locale' do
-        patch_tiles([second_tile])
+        patch_tiles([ second_tile ])
 
-        expect(tile_ids(section)).to eq([second_id])
+        expect(tile_ids(section)).to eq([ second_id ])
         expect(Admin::InstagramSection.first.tiles.first.alt_translations).to include('ua' => 'Друге')
       end
 
@@ -181,31 +181,31 @@ RSpec.describe 'Home page Instagram section', type: :request do
       end
 
       it 'reorders the tiles without losing translations' do
-        patch_tiles([second_tile, first_tile])
+        patch_tiles([ second_tile, first_tile ])
 
-        expect(tile_ids(section)).to eq([second_id, first_id])
+        expect(tile_ids(section)).to eq([ second_id, first_id ])
         expect(section.tiles.first.alt_translations).to include('en' => 'Second', 'ua' => 'Друге')
         expect(section.tiles.last.alt_translations).to include('en' => 'First', 'ua' => 'Перше')
         expect(json['tiles'].map { |tile| tile['alt'] }).to eq(%w[Second First])
       end
 
       it 'treats an unknown id as a new tile' do
-        patch_tiles([{ id: 'ffffffffffffffffffffffff', image_url: 'https://img.example.test/g.jpg', alt: 'Ghost' }])
+        patch_tiles([ { id: 'ffffffffffffffffffffffff', image_url: 'https://img.example.test/g.jpg', alt: 'Ghost' } ])
 
         tiles = Admin::InstagramSection.first.tiles
         expect(tiles.size).to eq(1)
-        expect(tiles.first.alt_translations).to eq(locales.to_h { |locale| [locale, 'Ghost'] })
+        expect(tiles.first.alt_translations).to eq(locales.to_h { |locale| [ locale, 'Ghost' ] })
       end
 
       it 'accepts a tile without a post URL, and one without an image yet' do
-        patch_tiles([first_tile.merge(post_url: ''), { alt: 'Empty' }])
+        patch_tiles([ first_tile.merge(post_url: ''), { alt: 'Empty' } ])
 
         expect(Admin::InstagramSection.first.tiles.size).to eq(2)
       end
 
-      ['javascript:alert(1)', 'ftp://img.example.test/a.jpg', '//img.example.test/a.jpg', 'not a url', 'data:image/png;base64,AAAA'].each do |bad|
+      [ 'javascript:alert(1)', 'ftp://img.example.test/a.jpg', '//img.example.test/a.jpg', 'not a url', 'data:image/png;base64,AAAA' ].each do |bad|
         it "rejects the image URL #{bad.inspect} with 422 and saves nothing" do
-          patch_tiles([first_tile.merge(alt: 'Changed'), second_tile.merge(image_url: bad)], status: :unprocessable_entity)
+          patch_tiles([ first_tile.merge(alt: 'Changed'), second_tile.merge(image_url: bad) ], status: :unprocessable_entity)
 
           expect(json.keys).to include('tiles.1.image_url')
           expect(Admin::InstagramSection.first.tiles.first.alt_translations).to include('en' => 'First')
@@ -213,7 +213,7 @@ RSpec.describe 'Home page Instagram section', type: :request do
         end
 
         it "rejects the post URL #{bad.inspect} with 422 and saves nothing" do
-          patch_tiles([first_tile.merge(post_url: bad), second_tile], status: :unprocessable_entity)
+          patch_tiles([ first_tile.merge(post_url: bad), second_tile ], status: :unprocessable_entity)
 
           expect(json.keys).to include('tiles.0.post_url')
           expect(Admin::InstagramSection.first.tiles.first.post_url).to eq('https://instagram.com/p/1')
@@ -221,7 +221,7 @@ RSpec.describe 'Home page Instagram section', type: :request do
       end
 
       it 'does not save the other fields of the request when a tile is invalid' do
-        api_patch '/en/admin/instagram_section', { instagram_section: { heading: 'Changed', tiles: [first_tile.merge(image_url: 'javascript:alert(1)')] } }, headers: headers
+        api_patch '/en/admin/instagram_section', { instagram_section: { heading: 'Changed', tiles: [ first_tile.merge(image_url: 'javascript:alert(1)') ] } }, headers: headers
 
         expect(response).to have_http_status(:unprocessable_entity)
         expect(Admin::InstagramSection.first.heading_translations).to include('en' => 'Follow us')
@@ -273,7 +273,7 @@ RSpec.describe 'Home page Instagram section', type: :request do
 
       expect(response).to have_http_status(:ok)
       section.reload
-      expect(tile_ids(section)).to eq([ids[1], ids[0]])
+      expect(tile_ids(section)).to eq([ ids[1], ids[0] ])
       expect(section.tiles.first.alt_translations).to eq('en' => 'B again')
       expect(section.tiles.first.image_url).to eq('https://img.example.test/b.jpg')
       expect(section.published).to be(true)

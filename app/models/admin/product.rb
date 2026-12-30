@@ -10,7 +10,7 @@ class Admin::Product
   after_create :create_for_all_locales
 
   def set_image_cover(image_id)
-    self.images.each{ |image| image.is_cover = false }
+    self.images.each { |image| image.is_cover = false }
     self.images.find(image_id).is_cover = true
     self.save
   end
@@ -19,7 +19,7 @@ class Admin::Product
     saved_name = self.name
     saved_description = self.description
     saved_details_text = self.details_text
-    
+
     LocaleLooper.run do
       self.name = saved_name
       self.description = saved_description

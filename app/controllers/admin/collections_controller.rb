@@ -1,5 +1,5 @@
 class Admin::CollectionsController < SecuredController
-  before_action :set_collection, only: [:show, :update, :destroy, :upload_image]
+  before_action :set_collection, only: [ :show, :update, :destroy, :upload_image ]
 
   # POST /admin/collections/search
   # POST /admin/collections/search.json
@@ -29,7 +29,7 @@ class Admin::CollectionsController < SecuredController
     @collection = Admin::Collection.new(collection_params)
 
     if @collection.save
-      render json: @collection, status: :created#, location: @collection
+      render json: @collection, status: :created# , location: @collection
     else
       render json: @collection.errors, status: :unprocessable_entity
     end
@@ -39,7 +39,7 @@ class Admin::CollectionsController < SecuredController
   # PATCH/PUT /admin/collections/1.json
   def update
     if @collection.update(collection_params)
-      render json: @collection, status: :ok#, location: @collection
+      render json: @collection, status: :ok# , location: @collection
     else
       render json: @collection.errors, status: :unprocessable_entity
     end
@@ -50,7 +50,7 @@ class Admin::CollectionsController < SecuredController
   def destroy
     @collection.destroy
 
-    render json: @collection, status: :ok#, location: @collection
+    render json: @collection, status: :ok# , location: @collection
   end
 
   # POST /admin/collections/1/upload_image
@@ -61,12 +61,12 @@ class Admin::CollectionsController < SecuredController
     @image = @collection.build_image(collection_image_params)
 
     if @image.save
-      render json: @collection, status: :ok#, location: @collection
+      render json: @collection, status: :ok# , location: @collection
     else
       render json: @image.errors, status: :unprocessable_entity
     end
   end
-  
+
   private
 
     def delete_image

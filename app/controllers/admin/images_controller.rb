@@ -4,11 +4,10 @@ class Admin::ImagesController < SecuredController
   # POST /admin/products/:product_id/images/upload
   # POST /admin/products/:product_id/images/upload.json
   def upload
-
     @image = @product.images.build(image_params)
 
     if @image.save
-      render json: @product, status: :ok#, location: @collection
+      render json: @product, status: :ok# , location: @collection
     else
       render json: @image.errors, status: :unprocessable_entity
     end
@@ -35,7 +34,7 @@ class Admin::ImagesController < SecuredController
   # PATCH/PUT /admin/products/:product_id/images/:id/make_cover.json
   def make_cover
     if @product.set_image_cover(image_id)
-      render json: @product, status: :ok#, location: @collection
+      render json: @product, status: :ok# , location: @collection
     else
       render json: @product.errors, status: :unprocessable_entity
     end
@@ -48,7 +47,7 @@ class Admin::ImagesController < SecuredController
     image.destroy
     @product.reload # Mongoid 9 drops the (empty) images array from memory once the last image is destroyed
 
-    render json: @product, status: :ok#, location: @collection
+    render json: @product, status: :ok# , location: @collection
   end
 
   private

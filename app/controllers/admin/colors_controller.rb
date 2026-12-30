@@ -1,5 +1,5 @@
 class Admin::ColorsController < SecuredController
-  before_action :set_color, only: [:update, :destroy]
+  before_action :set_color, only: [ :update, :destroy ]
 
   # GET /admin/colors/list
   # GET /admin/colors/list.json
@@ -15,7 +15,7 @@ class Admin::ColorsController < SecuredController
     @color = Admin::Color.new(color_params)
 
     if @color.save
-      render json: @color, status: :created#, location: @color
+      render json: @color, status: :created# , location: @color
     else
       render json: @color.errors, status: :unprocessable_entity
     end
@@ -25,7 +25,7 @@ class Admin::ColorsController < SecuredController
   # PATCH/PUT /admin/colors/1.json
   def update
     if @color.update(color_params)
-      render json: @color, status: :ok#, location: @color
+      render json: @color, status: :ok# , location: @color
     else
       render json: @color.errors, status: :unprocessable_entity
     end
@@ -36,7 +36,7 @@ class Admin::ColorsController < SecuredController
   def destroy
     @color.destroy
 
-    render json: @color, status: :ok#, location: @color
+    render json: @color, status: :ok# , location: @color
   end
 
   private

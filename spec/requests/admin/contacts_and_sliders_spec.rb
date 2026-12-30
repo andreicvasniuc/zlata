@@ -17,10 +17,10 @@ RSpec.describe 'Admin contact groups and sliders', type: :request do
       group.contacts.create!(name: '+380 00 000 00 00', published: true)
 
       api_get '/admin/contact_groups/list', headers: headers
-      expect(json['contactGroups'].map { |g| g['name'] }).to eq(['Sales'])
+      expect(json['contactGroups'].map { |g| g['name'] }).to eq([ 'Sales' ])
 
       api_get '/admin/contact_groups/sales', headers: headers
-      expect(json['contacts'].map { |c| c['name'] }).to eq(['+380 00 000 00 00'])
+      expect(json['contacts'].map { |c| c['name'] }).to eq([ '+380 00 000 00 00' ])
       expect(json['contacts_count']).to eq(1)
     end
 
@@ -31,7 +31,7 @@ RSpec.describe 'Admin contact groups and sliders', type: :request do
       api_post '/admin/contact_groups/search', search_body(search: 'Sal', sorting: { field: 'name', direction: 'asc' }), headers: headers
 
       expect(response).to have_http_status(:ok)
-      expect(json['contactGroups'].map { |g| [g['name'], g['contacts_count']] }).to eq([['Sales', 1]])
+      expect(json['contactGroups'].map { |g| [ g['name'], g['contacts_count'] ] }).to eq([ [ 'Sales', 1 ] ])
       expect(json['totalCount']).to eq(2)
     end
 
@@ -80,20 +80,20 @@ RSpec.describe 'Admin contact groups and sliders', type: :request do
       expect(response).to have_http_status(:created)
       expect(json).to include('name' => 'Promo', 'autoplay' => false, 'published' => false, 'slug' => 'promo', 'slides_count' => 0)
       names = Admin::Slider.find(oid(json)).name_translations.transform_keys(&:to_s)
-      expect(names).to eq(%w[en ua ru ro].to_h { |l| [l, 'Promo'] })
+      expect(names).to eq(%w[en ua ru ro].to_h { |l| [ l, 'Promo' ] })
     end
 
     it 'GET list, show, search' do
       slider.slides.create!(title: 'Hello', published: true)
 
       api_get '/admin/sliders/list', headers: headers
-      expect(json['sliders'].map { |s| s['name'] }).to eq(['Home'])
+      expect(json['sliders'].map { |s| s['name'] }).to eq([ 'Home' ])
 
       api_get '/admin/sliders/home', headers: headers
-      expect(json['slides'].map { |s| s['title'] }).to eq(['Hello'])
+      expect(json['slides'].map { |s| s['title'] }).to eq([ 'Hello' ])
 
       api_post '/admin/sliders/search', search_body(search: 'Ho', sorting: { field: 'name.en', direction: 'asc' }), headers: headers
-      expect(json['sliders'].map { |s| [s['name'], s['slides_count']] }).to eq([['Home', 1]])
+      expect(json['sliders'].map { |s| [ s['name'], s['slides_count'] ] }).to eq([ [ 'Home', 1 ] ])
       expect(json['totalCount']).to eq(1)
     end
 
@@ -114,8 +114,8 @@ RSpec.describe 'Admin contact groups and sliders', type: :request do
         expect(response).to have_http_status(:created)
         expect(json).to include('title' => 'Hello', 'link_text' => 'More', 'link_url' => '/more', 'slider_slug' => 'home', 'slug' => 'hello')
         record = Admin::Slider.find(slider.id).slides.first
-        expect(record.title_translations.transform_keys(&:to_s)).to eq(%w[en ua ru ro].to_h { |l| [l, 'Hello'] })
-        expect(record.link_text_translations.transform_keys(&:to_s)).to eq(%w[en ua ru ro].to_h { |l| [l, 'More'] })
+        expect(record.title_translations.transform_keys(&:to_s)).to eq(%w[en ua ru ro].to_h { |l| [ l, 'Hello' ] })
+        expect(record.link_text_translations.transform_keys(&:to_s)).to eq(%w[en ua ru ro].to_h { |l| [ l, 'More' ] })
       end
 
       it 'GET, PATCH and DELETE work by slug' do

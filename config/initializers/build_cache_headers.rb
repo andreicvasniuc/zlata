@@ -10,7 +10,7 @@ class BuildCacheHeaders
   def call(env)
     status, headers, body = @app.call(env)
     headers["cache-control"] = IMMUTABLE if status == 200 && env["PATH_INFO"].start_with?("/build/assets/")
-    [status, headers, body]
+    [ status, headers, body ]
   end
 end
 

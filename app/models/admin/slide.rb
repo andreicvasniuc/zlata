@@ -12,7 +12,7 @@ class Admin::Slide
   def create_for_all_locales
     saved_title = self.title
     saved_link_text = self.link_text
-    
+
     LocaleLooper.run do
       self.title = saved_title
       self.link_text = saved_link_text

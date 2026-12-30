@@ -1,6 +1,6 @@
 class Admin::SlidesController < SecuredController
   before_action :set_slider
-  before_action :set_slide, only: [:show, :update, :destroy, :upload_image]
+  before_action :set_slide, only: [ :show, :update, :destroy, :upload_image ]
 
   # GET /admin/sliders/:slider_id/slides/1
   # GET /admin/sliders/:slider_id/slides/1.json
@@ -46,12 +46,12 @@ class Admin::SlidesController < SecuredController
     @image = @slide.build_image(slide_image_params)
 
     if @image.save
-      render json: @slide, status: :ok#, location: @collection
+      render json: @slide, status: :ok# , location: @collection
     else
       render json: @image.errors, status: :unprocessable_entity
     end
   end
-  
+
   private
 
     def delete_image

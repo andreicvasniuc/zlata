@@ -30,6 +30,6 @@ class Admin::InstagramSectionController < SecuredController
     end
 
     def instagram_section_params
-      params.require(:instagram_section).permit(:heading, :link_label, :published, tiles: [:id, :image_url, :post_url, :alt])
+      params.require(:instagram_section).permit(:heading, :link_label, :published, tiles: [ :id, :image_url, :post_url, :alt ])
     end
 end

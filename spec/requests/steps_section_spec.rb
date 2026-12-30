@@ -44,7 +44,7 @@ RSpec.describe 'Home page steps section', type: :request do
       section = json['steps_section']
       expect(section).to include('eyebrow' => 'Як це працює', 'heading' => 'Заголовок', 'published' => true)
       expect(section['steps'].map { |step| step.slice('title', 'text') }).to eq(
-        [{ 'title' => 'Оберіть', 'text' => 'Перегляньте' }, { 'title' => 'Запишіться', 'text' => 'Оберіть час' }]
+        [ { 'title' => 'Оберіть', 'text' => 'Перегляньте' }, { 'title' => 'Запишіться', 'text' => 'Оберіть час' } ]
       )
       expect(section['steps'].first['_id']).to match('$oid' => /\A\h{24}\z/)
 
@@ -68,7 +68,7 @@ RSpec.describe 'Home page steps section', type: :request do
       api_get '/ro/api/steps_section/show'
 
       expect(json['steps_section']['eyebrow']).to be_nil
-      expect(json['steps_section']['steps'].map { |step| step['title'] }).to eq([nil, nil])
+      expect(json['steps_section']['steps'].map { |step| step['title'] }).to eq([ nil, nil ])
     end
   end
 
@@ -135,7 +135,7 @@ RSpec.describe 'Home page steps section', type: :request do
       end
 
       it 'editing a step in ua leaves its en text unchanged' do
-        patch_steps([{ id: first_id, title: 'Оберіть тут', text: 'Нове' }, { id: second_id, title: 'Запишіться', text: 'Оберіть час' }], locale: 'ua')
+        patch_steps([ { id: first_id, title: 'Оберіть тут', text: 'Нове' }, { id: second_id, title: 'Запишіться', text: 'Оберіть час' } ], locale: 'ua')
 
         step = Admin::StepsSection.first.steps.find(first_id)
         expect(step.title_translations).to include('en' => 'Choose', 'ua' => 'Оберіть тут')
@@ -144,20 +144,20 @@ RSpec.describe 'Home page steps section', type: :request do
       end
 
       it 'adds a step with its text in every locale, at the end' do
-        patch_steps([{ id: first_id, title: 'Оберіть', text: 'Перегляньте' }, { id: second_id, title: 'Запишіться', text: 'Оберіть час' }, { title: 'Try on', text: "Line one\nLine two" }], locale: 'ua')
+        patch_steps([ { id: first_id, title: 'Оберіть', text: 'Перегляньте' }, { id: second_id, title: 'Запишіться', text: 'Оберіть час' }, { title: 'Try on', text: "Line one\nLine two" } ], locale: 'ua')
 
         steps = Admin::StepsSection.first.steps
         expect(steps.size).to eq(3)
-        expect(steps.last.title_translations).to eq(locales.to_h { |locale| [locale, 'Try on'] })
-        expect(steps.last.text_translations).to eq(locales.to_h { |locale| [locale, "Line one\nLine two"] })
+        expect(steps.last.title_translations).to eq(locales.to_h { |locale| [ locale, 'Try on' ] })
+        expect(steps.last.text_translations).to eq(locales.to_h { |locale| [ locale, "Line one\nLine two" ] })
         expect(steps.first.title_translations).to include('en' => 'Choose', 'ua' => 'Оберіть')
         expect(json['steps'].last['_id']).to match('$oid' => /\A\h{24}\z/)
       end
 
       it 'removes the steps that are missing from the list, in every locale' do
-        patch_steps([{ id: second_id, title: 'Book', text: 'Pick a time' }])
+        patch_steps([ { id: second_id, title: 'Book', text: 'Pick a time' } ])
 
-        expect(step_ids(section)).to eq([second_id])
+        expect(step_ids(section)).to eq([ second_id ])
         expect(Admin::StepsSection.first.steps.first.title_translations).to include('ua' => 'Запишіться')
       end
 
@@ -168,20 +168,20 @@ RSpec.describe 'Home page steps section', type: :request do
       end
 
       it 'reorders the steps without losing translations' do
-        patch_steps([{ id: second_id, title: 'Book', text: 'Pick a time' }, { id: first_id, title: 'Choose', text: 'Browse' }])
+        patch_steps([ { id: second_id, title: 'Book', text: 'Pick a time' }, { id: first_id, title: 'Choose', text: 'Browse' } ])
 
-        expect(step_ids(section)).to eq([second_id, first_id])
+        expect(step_ids(section)).to eq([ second_id, first_id ])
         expect(section.steps.first.title_translations).to include('en' => 'Book', 'ua' => 'Запишіться')
         expect(section.steps.last.text_translations).to include('en' => 'Browse', 'ua' => 'Перегляньте')
         expect(json['steps'].map { |step| step['title'] }).to eq(%w[Book Choose])
       end
 
       it 'treats an unknown id as a new step' do
-        patch_steps([{ id: 'ffffffffffffffffffffffff', title: 'Ghost', text: 'Boo' }])
+        patch_steps([ { id: 'ffffffffffffffffffffffff', title: 'Ghost', text: 'Boo' } ])
 
         steps = Admin::StepsSection.first.steps
         expect(steps.size).to eq(1)
-        expect(steps.first.title_translations).to eq(locales.to_h { |locale| [locale, 'Ghost'] })
+        expect(steps.first.title_translations).to eq(locales.to_h { |locale| [ locale, 'Ghost' ] })
       end
     end
   end
@@ -228,7 +228,7 @@ RSpec.describe 'Home page steps section', type: :request do
 
       expect(response).to have_http_status(:ok)
       section.reload
-      expect(step_ids(section)).to eq([ids[1], ids[0]])
+      expect(step_ids(section)).to eq([ ids[1], ids[0] ])
       expect(section.steps.first.title_translations).to eq('en' => 'Book again')
       expect(section.published).to be(true)
     end

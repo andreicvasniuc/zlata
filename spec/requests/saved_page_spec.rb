@@ -7,7 +7,7 @@ RSpec.describe 'Saved page intro', type: :request do
   # production.rb sets config.i18n.fallbacks = true, test.rb does not
   def with_i18n_fallbacks
     previous = I18n.fallbacks
-    I18n.fallbacks = I18n::Locale::Fallbacks.new(ua: [:en], ru: [:en], ro: [:en])
+    I18n.fallbacks = I18n::Locale::Fallbacks.new(ua: [ :en ], ru: [ :en ], ro: [ :en ])
     yield
   ensure
     I18n.fallbacks = previous

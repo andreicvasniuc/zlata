@@ -26,6 +26,6 @@ class Admin::StepsSectionController < SecuredController
     end
 
     def steps_section_params
-      params.require(:steps_section).permit(:eyebrow, :heading, :published, steps: [:id, :title, :text])
+      params.require(:steps_section).permit(:eyebrow, :heading, :published, steps: [ :id, :title, :text ])
     end
 end

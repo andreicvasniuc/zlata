@@ -16,8 +16,8 @@ RSpec.describe 'Admin collections, products and images', type: :request do
       expect(json).to include('name' => 'Spring', 'description' => 'Light', 'published' => true, 'slug' => 'spring', 'products_count' => 0)
       expect(json['_id']).to match('$oid' => /\A\h{24}\z/)
       record = Admin::Collection.find(oid(json))
-      expect(translations(record, :name)).to eq(locales.to_h { |l| [l, 'Spring'] })
-      expect(translations(record, :description)).to eq(locales.to_h { |l| [l, 'Light'] })
+      expect(translations(record, :name)).to eq(locales.to_h { |l| [ l, 'Spring' ] })
+      expect(translations(record, :description)).to eq(locales.to_h { |l| [ l, 'Light' ] })
     end
 
     it 'PATCH /:locale/admin/collections/:slug updates only that locale' do
@@ -37,7 +37,7 @@ RSpec.describe 'Admin collections, products and images', type: :request do
 
       api_get '/admin/collections/spring', headers: headers
       expect(response).to have_http_status(:ok)
-      expect(json['products'].map { |p| p['name'] }).to eq(['Rose'])
+      expect(json['products'].map { |p| p['name'] }).to eq([ 'Rose' ])
       expect(json['products_count']).to eq(1)
 
       api_get "/admin/collections/#{collection.id}", headers: headers
@@ -50,7 +50,7 @@ RSpec.describe 'Admin collections, products and images', type: :request do
       api_get '/admin/collections/list', headers: headers
 
       expect(json['collections'].first.keys).to contain_exactly('_id', '_slugs', 'name', 'slug', 'products_count')
-      expect(json['collections'].first).to include('name' => 'Spring', '_slugs' => ['spring'])
+      expect(json['collections'].first).to include('name' => 'Spring', '_slugs' => [ 'spring' ])
     end
 
     it 'POST /admin/collections/search filters, sorts, paginates and counts products' do
@@ -62,12 +62,12 @@ RSpec.describe 'Admin collections, products and images', type: :request do
       api_post '/admin/collections/search', search_body(search: 'Spring', sorting: { field: 'name.en', direction: 'asc' }), headers: headers
 
       expect(response).to have_http_status(:ok)
-      expect(json['collections'].map { |c| c['name'] }).to eq(['Spring accessories', 'Spring dresses'])
-      expect(json['collections'].map { |c| c['products_count'] }).to eq([0, 2])
+      expect(json['collections'].map { |c| c['name'] }).to eq([ 'Spring accessories', 'Spring dresses' ])
+      expect(json['collections'].map { |c| c['products_count'] }).to eq([ 0, 2 ])
       expect(json['totalCount']).to eq(3)
 
       api_post '/admin/collections/search', search_body(pagination: { skip: 1, take: 1 }, sorting: { field: 'name.en', direction: 'asc' }), headers: headers
-      expect(json['collections'].map { |c| c['name'] }).to eq(['Spring dresses'])
+      expect(json['collections'].map { |c| c['name'] }).to eq([ 'Spring dresses' ])
     end
 
     it 'DELETE /admin/collections/:id removes the collection and its products' do
@@ -101,15 +101,15 @@ RSpec.describe 'Admin collections, products and images', type: :request do
       color = Admin::Color.create!(name: 'Ivory')
 
       api_post '/admin/collections/spring/products',
-               { product: { name: 'Rose', description: 'Lace', published: true, is_top: true, size_ids: [size.id.to_s], color_ids: [color.id.to_s] } },
+               { product: { name: 'Rose', description: 'Lace', published: true, is_top: true, size_ids: [ size.id.to_s ], color_ids: [ color.id.to_s ] } },
                headers: headers
 
       expect(response).to have_http_status(:created)
       expect(json).to include('name' => 'Rose', 'slug' => 'rose', 'collection_slug' => 'spring', 'is_top' => true)
-      expect(json['size_ids']).to eq([size.id.to_s])
-      expect(json['color_ids']).to eq([color.id.to_s])
+      expect(json['size_ids']).to eq([ size.id.to_s ])
+      expect(json['color_ids']).to eq([ color.id.to_s ])
       product = Admin::Collection.find(collection.id).products.first
-      expect(translations(product, :name)).to eq(locales.to_h { |l| [l, 'Rose'] })
+      expect(translations(product, :name)).to eq(locales.to_h { |l| [ l, 'Rose' ] })
     end
 
     it 'GET shows a product by slug' do
@@ -179,7 +179,7 @@ RSpec.describe 'Admin collections, products and images', type: :request do
         expect(json).to have_key('currency')
       end
 
-      [0, -5, 12.5, 'abc'].each do |price|
+      [ 0, -5, 12.5, 'abc' ].each do |price|
         it "rejects the price #{price.inspect}" do
           create_product(collection, 'Rose')
 
@@ -217,7 +217,7 @@ RSpec.describe 'Admin collections, products and images', type: :request do
       api_post "#{base}/upload", { image: { url: 'https://img.example.test/1.jpg' } }, headers: headers
 
       expect(response).to have_http_status(:ok)
-      expect(json['images'].map { |i| i['url'] }).to eq(['https://img.example.test/1.jpg'])
+      expect(json['images'].map { |i| i['url'] }).to eq([ 'https://img.example.test/1.jpg' ])
       expect(json['images'].first['_id']).to match('$oid' => /\A\h{24}\z/)
     end
 
@@ -229,7 +229,7 @@ RSpec.describe 'Admin collections, products and images', type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(json['cover_image']['url']).to eq('https://img.example.test/2.jpg')
-      expect(json['images'].map { |i| i['is_cover'] }).to eq([false, true])
+      expect(json['images'].map { |i| i['is_cover'] }).to eq([ false, true ])
 
       api_patch "#{base}/#{first.id}/make_cover", {}, headers: headers
       expect(json['cover_image']['url']).to eq('https://img.example.test/1.jpg')

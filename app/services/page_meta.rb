@@ -24,12 +24,12 @@ class PageMeta
   # The default locale (Ukrainian) lives at the unprefixed URL, so that `/` and `/ua` are not two canonical pages.
   def self.url(base_url, code, path = nil)
     prefix = code.to_s == DEFAULT_LOCALE ? nil : code
-    "#{base_url}/#{[prefix, path.presence].compact.join('/')}"
+    "#{base_url}/#{[ prefix, path.presence ].compact.join('/')}"
   end
 
   # hreflang => URL for a page (`path` without locale, e.g. "queen/diana"): every language and x-default
   def self.alternates(base_url, path)
-    LOCALES.to_h { |code| [HTML_LANGS.fetch(code), url(base_url, code, path)] }
+    LOCALES.to_h { |code| [ HTML_LANGS.fetch(code), url(base_url, code, path) ] }
            .merge("x-default" => url(base_url, X_DEFAULT_LOCALE, path))
   end
 
@@ -64,9 +64,9 @@ class PageMeta
     def resolve
       case segments
       in [] then { title: site_name, description: site_name, content: home_content }
-      in [section] if SECTIONS.key?(section) then section_page(section)
-      in [collection_slug] then collection_page(collection_slug)
-      in [collection_slug, product_slug] then product_page(collection_slug, product_slug)
+      in [ section ] if SECTIONS.key?(section) then section_page(section)
+      in [ collection_slug ] then collection_page(collection_slug)
+      in [ collection_slug, product_slug ] then product_page(collection_slug, product_slug)
       else nil
       end
     end

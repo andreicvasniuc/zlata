@@ -2,7 +2,7 @@
 # Each language version is a <url> of its own (Ukrainian at the unprefixed URL, the canonical one), each listing all
 # the alternates. Collections and products carry their photos.
 class SitemapsController < ApplicationController
-  STATIC_PATHS = ["", "collections", "accessories", "contacts", "privacy"].freeze
+  STATIC_PATHS = [ "", "collections", "accessories", "contacts", "privacy" ].freeze
   # Google reads at most 1000 images per <url>
   MAX_IMAGES = 1000
   NAMESPACES = {
@@ -10,7 +10,7 @@ class SitemapsController < ApplicationController
     "xmlns:xhtml" => "http://www.w3.org/1999/xhtml",
     "xmlns:image" => "http://www.google.com/schemas/sitemap-image/1.1"
   }.freeze
-  FIELDS = [:_slugs, :updated_at, :image, "products._slugs", "products.published", "products.updated_at", "products.images"].freeze
+  FIELDS = [ :_slugs, :updated_at, :image, "products._slugs", "products.published", "products.updated_at", "products.images" ].freeze
 
   Entry = Struct.new(:path, :lastmod, :images)
 
@@ -36,7 +36,7 @@ class SitemapsController < ApplicationController
     def entries
       list = STATIC_PATHS.map { |path| Entry.new(path, nil, []) }
       Collection.published.only(*FIELDS).each do |collection|
-        list << Entry.new(collection.slug, collection.updated_at, [collection.image&.url])
+        list << Entry.new(collection.slug, collection.updated_at, [ collection.image&.url ])
         collection.products.select(&:published).each do |product|
           list << Entry.new("#{collection.slug}/#{product.slug}", product.updated_at, product.images.map(&:url))
         end
