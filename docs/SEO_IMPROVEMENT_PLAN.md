@@ -56,7 +56,7 @@ Visitors who decline aren't counted, so use Search Console, not GA4, to judge se
 - [x] **Duplicate Ukrainian pages.** `/` and `/ua` each name themselves canonical. Use the unprefixed URL as canonical for both, point hreflang `uk` to it and `x-default` to `/en`. Applies to every page (`/ua/queen` → `/queen`); `/ua/...` keeps working.
 - [x] **Canonical host.** Canonical URLs and the sitemap use `request.base_url`, so the herokuapp address presents itself as a separate site. Use a configured production host: config variable `SITE_URL` (`app/services/site_url.rb`); without it the request host is used.
 - [x] **Sitemap.** `<loc>` lists only the unprefixed URLs. List all four languages, each with the full set of alternates, and add product images.
-- [ ] **`www`.** It doesn't connect today. Add the DNS record and the Heroku domain, and redirect (301) to the main domain. Code is done (301 from `www.<SITE_URL host>`); still to do by hand, with confirmation: `heroku config:set SITE_URL=https://zlata-weddingfashion.com -a zlata`, `heroku domains:add www.zlata-weddingfashion.com -a zlata`, and a DNS `CNAME www` to the DNS target Heroku prints.
+- [x] **`www`.** It didn't connect. Added the DNS `CNAME www` and the Heroku domain; Rails redirects (301) `www.<SITE_URL host>` to the main domain, keeping path and query. Verified on production 2026-12-30. Needs `SITE_URL=https://zlata-weddingfashion.com` set on Heroku (also the source of the canonical host).
 - [x] **Compression.** JS and API responses are sent uncompressed (one 67 KB file would be 26 KB). Add `Rack::Deflater` (`config/application.rb`, text types only).
 - [x] **Language switcher.** `LanguageSelector.vue` uses `href="#"`. Use real links to each language version (Ukrainian unprefixed, the others prefixed).
 
@@ -120,7 +120,7 @@ The showroom could support local SEO: a Google Business Profile (it [requires](h
 
 ## Checks
 
-- [ ] `spec/requests/public/shell_spec.rb` covers language codes, canonical, host, sitemap, body content and JSON-LD in all four languages
+- [ ] `spec/requests/public/shell_spec.rb` covers language codes, canonical, host, sitemap, body content and JSON-LD in all four languages. Language codes, canonical, host, `www`, compression and sitemap are covered (Phase 1); body content comes with Phase 2, JSON-LD additions with Phase 3
 - [ ] Vitest and Playwright pass, including the language switcher and the Rails-to-Vue handover
 - [ ] GA4 sends nothing before consent, nothing from admin, and one page view per page
 - [ ] Rich Results Test passes for a home, collection and priced product page

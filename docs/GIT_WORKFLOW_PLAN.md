@@ -72,20 +72,13 @@ It never resets, stashes or force-pushes.
 **Parameter:** `-Name` (required, first position), e.g. `feat/my-change`.
 
 1. Validate the name with `git check-ref-format --branch <name>`.
-2. `Assert-CleanTree`. Untracked files are allowed and stay in place.
-3. `git fetch origin --prune`, then stop if the branch already exists locally or on `origin`.
-4. `Sync-Develop`.
-5. `git switch -c <name>`, then print the branch and the commit it starts from.
+2. `git fetch origin --prune`, then stop if the branch already exists locally or on `origin`.
+3. `Sync-Develop`.
+4. `git switch -c <name>`, then print the branch and the commit it starts from.
 
 The new branch isn't pushed; `pr.ps1` does that.
 
-If you already started working on `develop`, the script stops and prints this way out:
-
-```powershell
-git stash -u
-.\new-branch.ps1 feat/my-change
-git stash pop
-```
+There is no clean-tree check: uncommitted changes and new files come with you to the new branch. If they clash with what is on `develop`, git refuses to switch or to update and nothing is lost.
 
 ## 4. `pr.ps1`
 
@@ -178,7 +171,7 @@ What the skill tells Claude to do:
 ## 8. Order of work and testing
 
 - [x] **Setup** (section 1).
-- [x] **Helpers and `new-branch.ps1`.** Test that it stops on: an invalid name, an existing branch, a changed tracked file, and a local-only commit on `develop`. Then create a real branch and delete it.
+- [x] **Helpers and `new-branch.ps1`.** Test that it stops on: an invalid name, an existing branch, a clashing uncommitted change, and a local-only commit on `develop`. Then create a real branch and delete it.
 - [x] **`release.ps1`.** Run it from `develop` and answer `N`: it must sync and show the right commit without deploying. This needs the scripts to be committed or untracked, not modified.
 - [x] **`pr.ps1` without `-Merge`.** Test that it stops on `develop`, with an untracked file, and when behind `origin/develop`. Try each row of the checks table on a throwaway branch.
 - [x] **`/pr` skill, `.gitignore` and documentation.**

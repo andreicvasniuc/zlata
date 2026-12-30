@@ -2,8 +2,9 @@
 .SYNOPSIS
   Updates develop from GitHub and creates a new branch from it.
 .DESCRIPTION
-  Stops if there are uncommitted changes to tracked files (new, untracked files stay in place), if the
-  branch already exists locally or on GitHub, or if the local develop has commits that are not on GitHub.
+  Uncommitted changes and new files come with you to the new branch. If they clash with what is on
+  develop, git refuses to switch and nothing is lost. Also stops if the branch already exists locally or on
+  GitHub, or if the local develop has commits that are not on GitHub.
   The branch is not pushed; .\pr.ps1 does that.
 .PARAMETER Name
   Name of the new branch, e.g. feat/my-change.
@@ -23,13 +24,6 @@ Set-Location $PSScriptRoot
 # --branch also expands shorthands such as @{-1}, so the name must come back unchanged.
 $checked = & git check-ref-format --branch $Name
 if ($LASTEXITCODE -ne 0 -or $checked -ne $Name) { throw "'$Name' is not a valid branch name." }
-
-Assert-CleanTree -Hint @"
-If you already started working, take the changes with you:
-  git stash -u
-  .\new-branch.ps1 $Name
-  git stash pop
-"@
 
 Invoke-Git fetch origin --prune
 foreach ($ref in "refs/heads/$Name", "refs/remotes/origin/$Name") {
