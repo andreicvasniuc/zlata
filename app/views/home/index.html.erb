@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<%= @meta.locale %>">
+<html lang="<%= @meta.html_lang %>">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,7 +21,7 @@
     <meta property="og:title" content="<%= @meta.title %>">
     <meta property="og:description" content="<%= @meta.description %>">
     <meta property="og:url" content="<%= @meta.canonical %>">
-    <meta property="og:locale" content="<%= @meta.locale %>">
+    <meta property="og:locale" content="<%= @meta.og_locale %>">
 <% if @meta.image %>
     <meta property="og:image" content="<%= @meta.image %>">
     <meta name="twitter:card" content="summary_large_image">

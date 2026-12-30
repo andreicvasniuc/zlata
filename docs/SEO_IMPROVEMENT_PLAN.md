@@ -52,13 +52,13 @@ Visitors who decline aren't counted, so use Search Console, not GA4, to judge se
 
 ## Phase 1: Technical fixes
 
-- [ ] **Language codes.** `ua` is not an ISO 639-1 code, which [hreflang requires](https://developers.google.com/search/docs/specialty/international/localized-versions). Output `uk` in `<html lang>` and hreflang (`app/services/page_meta.rb`, `app/views/home/index.html.erb`, `app/controllers/sitemaps_controller.rb`), and `uk_UA`-style values in `og:locale`. Keep `ua` in URLs, the API and the database. Fix `document.documentElement.lang` in `client/src/shared/i18n/index.ts` too, which is shared with admin.
-- [ ] **Duplicate Ukrainian pages.** `/` and `/ua` each name themselves canonical. Use the unprefixed URL as canonical for both, point hreflang `uk` to it and `x-default` to `/en`.
-- [ ] **Canonical host.** Canonical URLs and the sitemap use `request.base_url`, so the herokuapp address presents itself as a separate site. Use a configured production host.
-- [ ] **Sitemap.** `<loc>` lists only the unprefixed URLs. List all four languages, each with the full set of alternates, and add product images.
-- [ ] **`www`.** It doesn't connect today. Add the DNS record and the Heroku domain, and redirect (301) to the main domain.
-- [ ] **Compression.** JS and API responses are sent uncompressed (one 67 KB file would be 26 KB). Add `Rack::Deflater`.
-- [ ] **Language switcher.** `LanguageSelector.vue` uses `href="#"`. Use real links to each language version.
+- [x] **Language codes.** `ua` is not an ISO 639-1 code, which [hreflang requires](https://developers.google.com/search/docs/specialty/international/localized-versions). Output `uk` in `<html lang>` and hreflang (`app/services/page_meta.rb`, `app/views/home/index.html.erb`, `app/controllers/sitemaps_controller.rb`), and `uk_UA`-style values in `og:locale`. Keep `ua` in URLs, the API and the database. Fix `document.documentElement.lang` in `client/src/shared/i18n/index.ts` too, which is shared with admin.
+- [x] **Duplicate Ukrainian pages.** `/` and `/ua` each name themselves canonical. Use the unprefixed URL as canonical for both, point hreflang `uk` to it and `x-default` to `/en`. Applies to every page (`/ua/queen` → `/queen`); `/ua/...` keeps working.
+- [x] **Canonical host.** Canonical URLs and the sitemap use `request.base_url`, so the herokuapp address presents itself as a separate site. Use a configured production host: config variable `SITE_URL` (`app/services/site_url.rb`); without it the request host is used.
+- [x] **Sitemap.** `<loc>` lists only the unprefixed URLs. List all four languages, each with the full set of alternates, and add product images.
+- [ ] **`www`.** It doesn't connect today. Add the DNS record and the Heroku domain, and redirect (301) to the main domain. Code is done (301 from `www.<SITE_URL host>`); still to do by hand, with confirmation: `heroku config:set SITE_URL=https://zlata-weddingfashion.com -a zlata`, `heroku domains:add www.zlata-weddingfashion.com -a zlata`, and a DNS `CNAME www` to the DNS target Heroku prints.
+- [x] **Compression.** JS and API responses are sent uncompressed (one 67 KB file would be 26 KB). Add `Rack::Deflater` (`config/application.rb`, text types only).
+- [x] **Language switcher.** `LanguageSelector.vue` uses `href="#"`. Use real links to each language version (Ukrainian unprefixed, the others prefixed).
 
 ## Phase 2: Real content in the HTML
 

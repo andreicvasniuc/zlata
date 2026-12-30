@@ -1,0 +1,1 @@
+import{gt as e,m as n}from"./vue-router-B_ZSFgIB.js";import{t}from"./useNotify-CGncsaRF.js";function r(){let r=e(!1),i=t();return{busy:r,run:async function(e){r.value=!0;try{return await e()}catch(e){e instanceof n&&e.status===401||i.error(`SOMETHING_WENT_WRONG`);return}finally{r.value=!1}}}}export{r as t};

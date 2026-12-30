@@ -2,6 +2,10 @@ Rails.application.routes.draw do
   # The priority is based upon order of creation: first created -> highest priority.
   # See how all your routes lay out with "rake routes".
 
+  # www.<SITE_URL host> answers with a 301 to the main host, keeping the path and the query.
+  get "/(*path)", to: redirect { |_params, request| "#{SiteUrl.configured}#{request.fullpath}" },
+                  constraints: ->(request) { SiteUrl.www_host?(request.host) }, format: false
+
   # You can have the root of your site routed with "root"
   root 'home#index'
   get 'admin', to: 'home#admin'
