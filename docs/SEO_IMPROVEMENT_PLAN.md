@@ -22,9 +22,9 @@ _Created: 2026-12-29. Based on the code at `fcb059f` and checks of the live site
 ## Current state
 
 - Before Phase 2 the server sent meta tags and an empty `<div id="app"></div>`, so all headings, text, links and images needed JavaScript. Since Phase 2, Rails renders the content of the main pages inside `#app` (see below).
-- `PageMeta` already provides titles, canonical, hreflang, Open Graph, `Product` JSON-LD for priced items and real 404s. `/sitemap.xml` works.
+- `PageMeta` provides titles, descriptions, canonical, hreflang, Open Graph, JSON-LD (`Organization`, `WebSite`, `BreadcrumbList`, and `Product` for priced items) and real 404s. `/sitemap.xml` works.
 - 255 published products in 12 collections. Products with a real description (over 30 characters): Ukrainian 12, English 2, Romanian 2, Russian 66. Products with a price: 12.
-- Most collection names are in English in every language. Product titles are only a name, e.g. "Diana | Zlata весільна мода".
+- Most collection names are in English in every language, and some are awkward inside a title (`COLLECTION ''SHINE''`, `WEDDING DRESSES 2021`). Before Phase 3, product titles were only a name, e.g. "Diana | Zlata весільна мода".
 - 849 product photos: 841 on `i.ibb.co`, 8 on `pp.userapi.com` (VK). Many sampled files were 400 KB–1.3 MB. Several requests timed out from the test machine, including both VK photos tried; some i.ibb.co photos loaded on a retry.
 - No analytics code in the repo at the time of writing (added in Phase 0). Two web searches didn't return the site; Search Console is needed for the real picture.
 
@@ -77,12 +77,16 @@ Visitors who decline aren't counted, so use Search Console, not GA4, to judge se
 
 ## Phase 3: Titles, descriptions and structured data
 
-- [ ] Titles that say what the page is, in each language, e.g. "Весільна сукня Diana – колекція Queen | Zlata". Evening dresses and accessories need their own wording.
-- [ ] Unique titles and descriptions for home, collections, accessories and contacts in `config/locales/seo.*.yml`. The home description currently repeats the site name.
-- [ ] Optional localized `seo_title` and `seo_description` for collections and products: fields in the concerns, admin strong params and admin forms. When empty, use the template.
-- [ ] Use the same titles in Vue (`usePageTitle.ts`), so they don't change after loading.
-- [ ] JSON-LD: `Organization` (with social profiles) and `WebSite` on home, `BreadcrumbList` on inner pages.
-- [ ] Keep `Product` JSON-LD only on priced items: Google [requires](https://developers.google.com/search/docs/appearance/structured-data/product-snippet) an offer, review or rating.
+- [x] Titles that say what the page is, in each language, e.g. "Весільна сукня Diana – колекція Queen | Zlata". Accessories have their own wording. The "evening dresses" wording was dropped: that collection is being removed. Templates are in `config/locales/seo.*.yml` (`seo.templates`)
+- [x] Unique titles and descriptions for home, collections, accessories and contacts in `config/locales/seo.*.yml`. Privacy and saved keep "page | site name"
+- [x] Optional localized `seo_title` and `seo_description` for collections and products: fields in the concerns (no fallback to another language), admin strong params, admin forms and data import. When empty, the template is used; when set, the text replaces the template as typed (HTML removed)
+- [x] Use the same titles in Vue (`useSeoTitles.ts`, `useDocumentTitle` in `usePageTitle.ts`), so they don't change after loading. The `SEO_*_TITLE` texts in `client/src/shared/locales/app/*.json` must equal `seo.templates.*_title`; `spec/locales/seo_spec.rb` checks it. A literal `|` is written `{'|'}` in the JSON, because vue-i18n reads a bare `|` as a plural separator
+- [x] JSON-LD: `Organization` (logo and the published social profiles) and `WebSite` on home, `BreadcrumbList` on inner pages (the same trail as the visible breadcrumb). Not on saved or the not-found page
+- [x] Keep `Product` JSON-LD only on priced items: Google [requires](https://developers.google.com/search/docs/appearance/structured-data/product-snippet) an offer, review or rating
+
+**Checked on production (2026-12-30):** the titles, descriptions, canonicals and JSON-LD of home (all four languages), the list pages, contacts, a collection, a product, a priced product and an accessory are as designed; an unknown URL answers 404. In Chromium the title is the same before and after the handover on 9 pages, with no script errors, and it follows client-side navigation.
+
+**Left for the content phase:** long or awkward collection names make clumsy titles (`COLLECTION ''SHINE'' collection`, `WEDDING DRESSES 2021 wedding dress collection`, Latin names inside Ukrainian titles). Rename the collections (Phase 4), or set a `seo_title` per collection in the meantime. The admin fields were not tried on production.
 
 ## Phase 4: Content
 
@@ -126,10 +130,10 @@ The showroom could support local SEO: a Google Business Profile (it [requires](h
 
 ## Checks
 
-- [ ] `spec/requests/public/shell_spec.rb` covers language codes, canonical, host, sitemap, body content and JSON-LD in all four languages. Language codes, canonical, host, `www`, compression, sitemap and body content (Phase 2) are covered; JSON-LD additions come with Phase 3
-- [ ] Vitest and Playwright pass, including the language switcher and the Rails-to-Vue handover. Vitest covers the handover (`handover.spec.ts`) and the language switcher; the Playwright specs haven't been run since Phase 2
+- [x] `spec/requests/public/shell_spec.rb` covers language codes, canonical, host, sitemap, body content, titles, descriptions and JSON-LD in all four languages (Phases 1–3)
+- [ ] Vitest and Playwright pass, including the language switcher and the Rails-to-Vue handover. Vitest covers the handover (`handover.spec.ts`), the language switcher and the page titles (`pages.spec.ts`); the Playwright specs haven't been run since Phase 2
 - [ ] GA4 sends nothing before consent, nothing from admin, and one page view per page
-- [ ] Rich Results Test passes for a home, collection and priced product page
+- [ ] Rich Results Test passes for a home, collection and priced product page (the structured data was checked in the served HTML on 2026-12-30, but not yet in Google's tool)
 - [ ] URL Inspection in Search Console shows the content and the chosen canonical
 - [ ] Lighthouse (mobile) before and after: no regressions
 - [ ] Search Console review 4 and 12 weeks after release: indexed pages, impressions without the brand name, clicks by language

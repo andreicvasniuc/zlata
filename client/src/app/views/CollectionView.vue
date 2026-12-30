@@ -62,7 +62,12 @@ const breadcrumb = computed(() => {
 </script>
 
 <template>
-  <PageLayout :heading="title" :breadcrumb="breadcrumb" :loading="loading">
+  <PageLayout
+    :heading="title"
+    :breadcrumb="breadcrumb"
+    :lead="missing ? undefined : collection?.description"
+    :loading="loading"
+  >
     <NotFoundContent v-if="missing" />
     <ItemGrid v-else :items="items" />
   </PageLayout>

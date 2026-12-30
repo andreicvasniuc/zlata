@@ -474,6 +474,14 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       expect(app.css('.breadcrumb a').map { |link| link['href'] }).to eq(%w[/en /en/collections])
     end
 
+    it 'shows the intro of a collection under its heading, and nothing when there is none' do
+      create_collection('Pearls', description: 'Dresses with pearl embroidery.')
+      create_collection('Plain', description: '')
+
+      expect(page('/en/pearls').at_css('.page-band .page-lead').text).to eq('Dresses with pearl embroidery.')
+      expect(page('/en/plain').at_css('.page-lead')).to be_nil
+    end
+
     it 'lists the collections on /collections and the accessories on /accessories' do
       create_collection('Belts', has_accessories: true)
 
