@@ -20,6 +20,8 @@ const props = defineProps<{
   product: ProductWithExtras
   collectionName?: string
   collectionSlug?: string
+  // an accessory, not a dress: only changes how the photos are described
+  accessory?: boolean
   // the site-wide texts of the info sections, for the products that have none of their own
   infoDefaults?: ProductInfo
 }>()
@@ -35,7 +37,7 @@ const inquiryTo = computed(() => ({ path: localePath('/contacts'), query: { prod
 
 <template>
   <article class="item-details">
-    <ProductGallery :images="product.images" :alt="product.name" />
+    <ProductGallery :images="product.images" :name="product.name" :accessory="accessory" />
 
     <div class="info">
       <p v-if="collectionName" class="eyebrow">{{ collectionName }}</p>

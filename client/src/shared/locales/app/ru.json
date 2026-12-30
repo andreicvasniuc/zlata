@@ -56,6 +56,8 @@
   "INQUIRE_ABOUT": "Спросить о «{name}»",
   "ASK_ON": "Спросить в {network}",
   "ZOOM_HINT": "Нажмите, чтобы увеличить",
+  "PHOTO_ALT_DRESS": "Свадебное платье {name}, фото {n}",
+  "PHOTO_ALT_ACCESSORY": "{name} – свадебный аксессуар, фото {n}",
   "ACTION_EMAIL": "Написать письмо",
   "ACTION_CALL": "Позвонить",
   "ACTION_CHAT": "Написать в чат",

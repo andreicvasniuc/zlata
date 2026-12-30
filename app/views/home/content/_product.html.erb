@@ -12,9 +12,10 @@
                                    [ collection.name, "/#{collection.slug}" ], [ product.name, nil ] ] } do %>
   <article class="item-details">
     <div class="gallery">
-      <% cover_first(product.images.to_a).each do |image| %>
+      <% cover_first(product.images.to_a).each_with_index do |image, index| %>
         <%= link_to image.url, class: (image.is_cover ? "cover" : "no-cover"), target: "_blank", rel: "noreferrer" do %>
-          <%= tag.img src: image.url, alt: product.name %>
+          <%= tag.img src: image.url, alt: shell_t(accessories ? :photo_alt_accessory : :photo_alt_dress, name: product.name, n: index + 1),
+                      width: 600, height: 800, loading: (index.zero? ? "eager" : "lazy"), fetchpriority: (index.zero? ? "high" : nil) %>
         <% end %>
       <% end %>
     </div>

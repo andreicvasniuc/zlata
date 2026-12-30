@@ -95,6 +95,7 @@ const breadcrumb = computed(() => {
       :product="data.product"
       :collection-name="data.collection.name"
       :collection-slug="data.collection.slug"
+      :accessory="data.collection.has_accessories"
       :info-defaults="data.infoDefaults"
     />
   </PageLayout>

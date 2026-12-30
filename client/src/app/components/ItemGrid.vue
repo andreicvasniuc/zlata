@@ -30,7 +30,7 @@ const localePath = useLocalePath()
         <RouterLink :to="localePath(item.url)">
           <figure>
             <div class="item-photo">
-              <img :alt="item.name" :src="item.image" loading="lazy" />
+              <img :alt="item.name" :src="item.image" width="600" height="800" loading="lazy" />
             </div>
             <figcaption>
               <h3>{{ item.name }}</h3>

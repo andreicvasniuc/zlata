@@ -56,6 +56,8 @@
   "INQUIRE_ABOUT": "Запитати про «{name}»",
   "ASK_ON": "Запитати в {network}",
   "ZOOM_HINT": "Натисніть, щоб збільшити",
+  "PHOTO_ALT_DRESS": "Весільна сукня {name}, фото {n}",
+  "PHOTO_ALT_ACCESSORY": "{name} – весільний аксесуар, фото {n}",
   "ACTION_EMAIL": "Написати листа",
   "ACTION_CALL": "Зателефонувати",
   "ACTION_CHAT": "Написати в чат",

@@ -418,7 +418,9 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       expect(app.css('h1').map(&:text)).to eq(%w[Priced])
       expect(app.at_css('.price').text).to eq('from €1,200')
       expect(app.css('.gallery a').map { |link| link['href'] }).to eq(%w[https://img.example.test/p2.jpg https://img.example.test/p1.jpg])
-      expect(app.css('.gallery img').map { |image| image['alt'] }).to eq(%w[Priced Priced])
+      expect(app.css('.gallery img').map { |image| image['alt'] }).to eq([ 'Priced wedding dress, photo 1', 'Priced wedding dress, photo 2' ])
+      expect(app.css('.gallery img').map { |image| [ image['loading'], image['fetchpriority'] ] }).to eq([ %w[eager high], [ 'lazy', nil ] ])
+      expect(app.css('.gallery img').map { |image| [ image['width'], image['height'] ] }.uniq).to eq([ %w[600 800] ])
       expect(app.css('.extra-field').map { |field| [ field.at_css('.field-label').text, field.css('.chip').map(&:text) ] }).to eq(
         [ [ 'Colors', %w[Ivory] ], [ 'Sizes', %w[M] ] ]
       )
@@ -506,6 +508,7 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       expect(app.css('.slide-carousel h2').map(&:text)).to eq([ 'New season' ])
       expect(app.at_css('.slide-link a')['href']).to eq('/en/queen')
       expect(app.at_css('.slide-carousel img')['src']).to eq('https://img.example.test/slide.jpg')
+      expect(%w[alt loading fetchpriority].map { |name| app.at_css('.slide-carousel img')[name] }).to eq([ 'New season', 'eager', 'high' ])
       expect(app.css('.top-products .portfolio-item a').map { |link| link['href'] }).to eq(%w[/en/queen/top-one])
       expect(app.at_css('.top-products .portfolio-item img')['src']).to eq('https://img.example.test/top.jpg')
       expect(app.at_css('.main-menu li.active a').text.strip).to eq('Home')

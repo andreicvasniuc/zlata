@@ -5,7 +5,7 @@
       <li class="portfolio-item">
         <%= link_to shell_path(item[:path]) do %>
           <figure>
-            <div class="item-photo"><%= tag.img alt: item[:name], src: item[:image], loading: "lazy" %></div>
+            <div class="item-photo"><%= tag.img alt: item[:name], src: item[:image], width: 600, height: 800, loading: "lazy" %></div>
             <figcaption>
               <h3><%= item[:name] %></h3>
               <% if item[:price] %><p class="price"><%= item[:price] %></p><% end %>

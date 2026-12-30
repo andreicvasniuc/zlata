@@ -21,7 +21,8 @@
                     </div>
                   <% end %>
                 </div>
-                <%= tag.img src: slide.image&.url, alt: "", loading: (index.zero? ? "eager" : "lazy") %>
+                <%= tag.img src: slide.image&.url, alt: slide.title.to_s, loading: (index.zero? ? "eager" : "lazy"),
+                            fetchpriority: (index.zero? ? "high" : nil) %>
               </div>
             <% end %>
           </div>

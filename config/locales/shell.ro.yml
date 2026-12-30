@@ -28,3 +28,5 @@ ro:
     inquire_about: "Întreabă despre „%{name}”"
     previous: "Anterior"
     next: "Următor"
+    photo_alt_dress: "Rochie de mireasă %{name}, foto %{n}"
+    photo_alt_accessory: "%{name} – accesoriu pentru mireasă, foto %{n}"

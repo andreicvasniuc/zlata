@@ -56,6 +56,8 @@
   "INQUIRE_ABOUT": "Inquire about “{name}”",
   "ASK_ON": "Ask on {network}",
   "ZOOM_HINT": "Click to zoom",
+  "PHOTO_ALT_DRESS": "{name} wedding dress, photo {n}",
+  "PHOTO_ALT_ACCESSORY": "{name} bridal accessory, photo {n}",
   "ACTION_EMAIL": "Send email",
   "ACTION_CALL": "Call",
   "ACTION_CHAT": "Chat",
