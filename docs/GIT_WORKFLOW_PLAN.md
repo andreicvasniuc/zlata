@@ -188,7 +188,7 @@ What the skill tells Claude to do:
 ### Notes from implementation (2026-12-30)
 
 - The stop cases, the checks table, the merge and the cleanup were tested in PowerShell 7 and 5.1 in a throwaway clone, with a local bare repo as `origin` and stand-ins for `gh`, `docker`, `corepack` and `build.ps1`. No branch was created or deleted on GitHub for testing.
-- The real `build.ps1 -Check` and `pnpm check` pass. The real rspec (12 failures in `spec/requests/instagram_section_spec.rb`) and rubocop (852 offenses) fail on `develop`, so **`pr.ps1` stops every backend or build change until they are fixed**.
+- The real `build.ps1 -Check` and `pnpm check` pass. rspec passes too, since #78 fixed 12 failures in `spec/requests/instagram_section_spec.rb`. Rubocop still fails on `develop` (852 offenses when counted before #78), so **`pr.ps1` stops every backend change until that is fixed**.
 - Added: after `build.ps1 -Check`, `pr.ps1` runs `git add --update public/build`. The build rewrites files with other line endings, which git otherwise reports as changes and `-Merge` then refuses to run.
 - Added to the backend files of the checks table: `bin/`, `config.ru`, `Rakefile`, `.ruby-version`. rspec runs on any change in `public/build/`.
 
