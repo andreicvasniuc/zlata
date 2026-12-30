@@ -12,3 +12,11 @@ export function usePageTitle(pageTitle?: MaybeRefOrGetter<string | undefined>) {
     document.title = formatTitle(t('LONG_SITE_NAME'), pageTitle ? toValue(pageTitle) : undefined)
   })
 }
+
+// A title that is complete as it is. While it is undefined (the data is still loading) the title Rails rendered stays.
+export function useDocumentTitle(title: MaybeRefOrGetter<string | undefined>) {
+  watchEffect(() => {
+    const value = toValue(title)
+    if (value) document.title = value
+  })
+}

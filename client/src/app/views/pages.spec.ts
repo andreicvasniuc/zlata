@@ -79,36 +79,71 @@ afterEach(() => {
 })
 
 describe('document title', () => {
-  it('home: just the site name', async () => {
+  it('home: says what the site sells', async () => {
     api.slidersApi.home.mockResolvedValue({})
     api.productsApi.topList.mockResolvedValue({ products: [] })
     await mountWithApp(HomeView)
-    expect(document.title).toBe(SITE)
+    expect(document.title).toBe(`${SITE} – wedding dresses and accessories`)
   })
 
-  it('collections / accessories / contacts: "<page> | <site>"', async () => {
+  it('collections / accessories / contacts: their own wording', async () => {
     api.collectionsApi.dresses.mockResolvedValue({ collections: [] })
     api.collectionsApi.accessories.mockResolvedValue({ collections: [] })
     api.contactGroupsApi.list.mockResolvedValue({ contact_groups: [] })
 
     await mountWithApp(CollectionListView, { path: '/collections' })
-    expect(document.title).toBe(`All Collections | ${SITE}`)
+    expect(document.title).toBe('Wedding dress collections | Zlata')
 
     await mountWithApp(CollectionListView, { path: '/accessories' })
-    expect(document.title).toBe(`All Accessories | ${SITE}`)
+    expect(document.title).toBe('Bridal accessories | Zlata')
 
     await mountWithApp(ContactsView, { path: '/contacts' })
-    expect(document.title).toBe(`Contacts | ${SITE}`)
+    expect(document.title).toBe('Contacts and fitting requests | Zlata')
   })
 
-  it('collection and product pages use their names', async () => {
+  it('collection and product pages say what the page is, like the server does', async () => {
     api.collectionsApi.get.mockResolvedValue({ collection: collection() })
 
     await mountWithApp(CollectionView, { path: '/queen' })
-    expect(document.title).toBe(`Queen | ${SITE}`)
+    expect(document.title).toBe('Queen wedding dress collection | Zlata')
 
     await mountWithApp(ProductView, { path: '/queen/anna' })
-    expect(document.title).toBe(`ANNA | ${SITE}`)
+    expect(document.title).toBe('ANNA wedding dress – Queen collection | Zlata')
+  })
+
+  it('accessories have their own wording', async () => {
+    api.collectionsApi.get.mockResolvedValue({
+      collection: collection({ name: 'Pearls', has_accessories: true, products: [product('tiara')] }),
+    })
+
+    await mountWithApp(CollectionView, { path: '/pearls' })
+    expect(document.title).toBe('Pearls – bridal accessories | Zlata')
+
+    await mountWithApp(ProductView, { path: '/pearls/tiara' })
+    expect(document.title).toBe('TIARA – bridal accessory | Zlata')
+  })
+
+  it('uses the title typed in the admin, as plain text', async () => {
+    api.collectionsApi.get.mockResolvedValue({
+      collection: collection({
+        seo_title: 'Queen  <b>gowns</b>',
+        products: [product('anna', { seo_title: 'Buy Anna' })],
+      }),
+    })
+
+    await mountWithApp(CollectionView, { path: '/queen' })
+    expect(document.title).toBe('Queen gowns')
+
+    await mountWithApp(ProductView, { path: '/queen/anna' })
+    expect(document.title).toBe('Buy Anna')
+  })
+
+  it('keeps the title of the server while the data loads', async () => {
+    document.title = 'From the server'
+    api.collectionsApi.get.mockReturnValue(new Promise(() => {}))
+
+    await mountWithApp(ProductView, { path: '/queen/anna' })
+    expect(document.title).toBe('From the server')
   })
 
   it('not found: "<not found> | <site>"', async () => {

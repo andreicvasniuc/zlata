@@ -12,6 +12,9 @@ module ProductConcern
     # (ProductInfo) is shown, so it never falls back to another locale: that would show English text on the
     # Ukrainian page instead of the Ukrainian default.
     field :details_text, type: String, localize: true, fallbacks: false
+    # Search result title and description of the page; blank means the template (see CollectionConcern)
+    field :seo_title, type: String, localize: true, fallbacks: false
+    field :seo_description, type: String, localize: true, fallbacks: false
     field :published, type: Mongoid::Boolean
     field :is_top, type: Mongoid::Boolean
     field :size_ids, type: Array

@@ -30,8 +30,8 @@
     <meta property="product:price:amount" content="<%= @meta.price %>">
     <meta property="product:price:currency" content="<%= @meta.currency %>">
 <% end %>
-<% if @meta.json_ld %>
-    <script type="application/ld+json"><%= raw @meta.json_ld.to_json %></script>
+<% @meta.json_ld.to_a.each do |data| %>
+    <script type="application/ld+json"><%= raw data.to_json %></script>
 <% end %>
 <% @meta.alternates.each do |code, url| %>
     <link rel="alternate" hreflang="<%= code %>" href="<%= url %>">

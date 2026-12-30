@@ -1,6 +1,10 @@
 # Resolves a public URL path to the meta data of the HTML shell: title, description, Open Graph image, canonical URL,
-# hreflang alternates, the price of a product (Open Graph and schema.org JSON-LD) and the HTTP status (404 for an unknown or unpublished collection/product).
+# hreflang alternates, the price of a product (Open Graph), the schema.org JSON-LD blocks and the HTTP status (404 for an
+# unknown or unpublished collection/product).
 # It also loads the records behind the content that Rails renders inside the shell (`content`, see app/views/home/content).
+#
+# Titles and descriptions come from the templates of config/locales/seo.*.yml; a collection or product with its own
+# `seo_title` / `seo_description` uses those instead. The app builds the same titles (client/src/app/composables/useSeoTitles.ts).
 #
 # Paths: `/(:locale)`, `/collections`, `/accessories`, `/contacts`, `/privacy`, `/:collection`, `/:collection/:product`.
 # A collection or product page reads one collection (the product page also the colors and sizes); the home page the
@@ -8,8 +12,10 @@
 class PageMeta
   LOCALES = %w[en ua ru ro].freeze
   DEFAULT_LOCALE = "ua".freeze
-  SECTIONS = { "collections" => "all_collections", "accessories" => "all_accessories", "contacts" => "contacts",
-               "privacy" => "privacy", "saved" => "saved" }.freeze
+  SECTIONS = %w[collections accessories contacts privacy saved].freeze
+  # section => text of its breadcrumb (config/locales/shell.*.yml); the saved list has none, it is not indexed
+  SECTION_CRUMBS = { "collections" => "all_collections", "accessories" => "all_accessories", "contacts" => "contacts",
+                     "privacy" => "privacy_policy" }.freeze
   # the saved list is private to a browser: no point in indexing it
   NOINDEX_SECTIONS = %w[saved].freeze
   DESCRIPTION_LENGTH = 200
@@ -17,6 +23,7 @@ class PageMeta
   HTML_LANGS = { "en" => "en", "ua" => "uk", "ru" => "ru", "ro" => "ro" }.freeze
   OG_LOCALES = { "en" => "en_US", "ua" => "uk_UA", "ru" => "ru_RU", "ro" => "ro_RO" }.freeze
   X_DEFAULT_LOCALE = "en".freeze
+  SCHEMA_ORG = "https://schema.org".freeze
 
   Result = Struct.new(:status, :locale, :html_lang, :og_locale, :title, :description, :image, :canonical, :alternates, :robots,
                       :price, :currency, :json_ld, :content, keyword_init: true)
@@ -33,9 +40,11 @@ class PageMeta
            .merge("x-default" => url(base_url, X_DEFAULT_LOCALE, path))
   end
 
-  # `path` is the request path without any preview prefix; `base_url` is e.g. "https://zlata-weddingfashion.com".
-  def initialize(path, base_url:)
+  # `path` is the request path without any preview prefix; `base_url` is e.g. "https://zlata-weddingfashion.com";
+  # `logo_path` is the path of the logo file on the site, for the organization data.
+  def initialize(path, base_url:, logo_path: nil)
     @base_url = base_url
+    @logo_path = logo_path
     segments = path.to_s.split("/").reject(&:blank?)
     @locale = LOCALES.include?(segments.first) ? segments.shift : nil
     @segments = segments
@@ -50,7 +59,7 @@ class PageMeta
 
   private
 
-    attr_reader :base_url, :segments
+    attr_reader :base_url, :segments, :logo_path
 
     def locale
       (@locale || DEFAULT_LOCALE).to_sym
@@ -60,21 +69,35 @@ class PageMeta
       I18n.t("seo.site_name")
     end
 
-    # { title:, description:, image: } for a known page, nil for an unknown one
+    def template(key, **values)
+      I18n.t("seo.templates.#{key}", **values)
+    end
+
+    # { title:, description:, image:, content:, breadcrumb: } for a known page, nil for an unknown one
     def resolve
       case segments
-      in [] then { title: site_name, description: site_name, content: home_content }
-      in [ section ] if SECTIONS.key?(section) then section_page(section)
+      in [] then home_page
+      in [ section ] if SECTIONS.include?(section) then section_page(section)
       in [ collection_slug ] then collection_page(collection_slug)
       in [ collection_slug, product_slug ] then product_page(collection_slug, product_slug)
       else nil
       end
     end
 
+    def home_page
+      { title: template("home_title"), description: template("home_description"), content: home_content, json_ld: home_json_ld }
+    end
+
     def section_page(section)
-      title = I18n.t("seo.#{SECTIONS.fetch(section)}")
-      { title: "#{title} | #{site_name}", description: "#{site_name}: #{title}",
-        robots: ("noindex" if NOINDEX_SECTIONS.include?(section)), content: section_content(section) }
+      page = if %w[collections accessories contacts].include?(section)
+        { title: template("#{section}_title"), description: template("#{section}_description") }
+      else
+        title = I18n.t("seo.#{section}")
+        { title: "#{title} | #{site_name}", description: "#{site_name}: #{title}" }
+      end
+      crumb = SECTION_CRUMBS[section]
+      page.merge(robots: ("noindex" if NOINDEX_SECTIONS.include?(section)), content: section_content(section),
+                 breadcrumb: (crumb ? [ [ I18n.t("shell.#{crumb}"), section ] ] : nil))
     end
 
     # The saved list and the privacy policy are drawn by the app alone.
@@ -94,8 +117,12 @@ class PageMeta
       collection = find_collection(slug)
       return unless collection
 
-      { title: "#{collection.name} | #{site_name}", description: describe(collection.description, collection.name),
-        image: collection.image&.url, content: { kind: :collection, collection: collection } }
+      key = collection.has_accessories ? "accessory_collection" : "collection"
+      { title: plain(collection.seo_title).presence || template("#{key}_title", name: collection.name),
+        description: plain(collection.seo_description).presence ||
+                     describe(collection.description, template("#{key}_description", name: collection.name)),
+        image: collection.image&.url, content: { kind: :collection, collection: collection },
+        breadcrumb: collection_crumbs(collection) }
     end
 
     def product_page(collection_slug, product_slug)
@@ -105,17 +132,29 @@ class PageMeta
 
       images = product.images.to_a
       cover = images.find(&:is_cover) || images.first
-      page = { title: "#{product.name} | #{site_name}", description: describe(product.description, product.name), image: cover&.url,
+      key = collection.has_accessories ? "accessory" : "product"
+      values = { name: product.name, collection: collection.name }
+      page = { title: plain(product.seo_title).presence || template("#{key}_title", **values),
+               description: plain(product.seo_description).presence || describe(product.description, template("#{key}_description", **values)),
+               image: cover&.url,
                content: { kind: :product, collection: collection, product: product,
-                          colors: chosen(Color, product.color_ids), sizes: chosen(Size, product.size_ids) } }
+                          colors: chosen(Color, product.color_ids), sizes: chosen(Size, product.size_ids) },
+               breadcrumb: collection_crumbs(collection) + [ [ product.name, "#{collection.slug}/#{product.slug}" ] ] }
       page.merge!(price: product.price, currency: product.currency, json_ld: product_json_ld(product, page)) if product.price
       page
     end
 
-    # schema.org Product with an AggregateOffer: the price is a "from" price
+    # the visible breadcrumb of a collection page: its list, then the collection
+    def collection_crumbs(collection)
+      list = collection.has_accessories ? "accessories" : "collections"
+      [ [ I18n.t("shell.all_#{list}"), list ], [ collection.name, collection.slug ] ]
+    end
+
+    # schema.org Product with an AggregateOffer: the price is a "from" price. Google requires an offer, a review or a
+    # rating for a Product, so only a priced item gets one.
     def product_json_ld(product, page)
       {
-        "@context" => "https://schema.org",
+        "@context" => SCHEMA_ORG,
         "@type" => "Product",
         "name" => product.name,
         "description" => page[:description],
@@ -125,8 +164,34 @@ class PageMeta
       }.compact
     end
 
+    # the company and the site, on the home page
+    def home_json_ld
+      [
+        { "@context" => SCHEMA_ORG, "@type" => "Organization", "name" => site_name, "url" => canonical_url,
+          "logo" => (logo_path ? "#{base_url}#{logo_path}" : nil), "sameAs" => social_profile_urls }.compact_blank,
+        { "@context" => SCHEMA_ORG, "@type" => "WebSite", "name" => site_name, "url" => canonical_url,
+          "inLanguage" => HTML_LANGS.fetch(locale.to_s) }
+      ]
+    end
+
+    def social_profile_urls
+      SocialNetworking.published_social_networkings.map { |network| network.url.to_s.strip }.select { |url| url.match?(%r{\Ahttps?://}i) }
+    end
+
+    # [[name, path]]: the home page and then the crumbs of the page, the last being the page itself
+    def breadcrumb_json_ld(crumbs)
+      return unless crumbs
+
+      items = [ [ I18n.t("shell.home"), nil ] ] + crumbs
+      { "@context" => SCHEMA_ORG, "@type" => "BreadcrumbList",
+        "itemListElement" => items.each_with_index.map do |(name, path), index|
+          { "@type" => "ListItem", "position" => index + 1, "name" => name, "item" => self.class.url(base_url, locale, path) }
+        end }
+    end
+
     def find_collection(slug)
-      Collection.published.where(_slugs: slug).only(:name, :description, :_slugs, :image, :products, :has_accessories).first
+      Collection.published.where(_slugs: slug)
+                .only(:name, :description, :seo_title, :seo_description, :_slugs, :image, :products, :has_accessories).first
     end
 
     # the colors or sizes of a product, by the ids it stores (strings or ObjectIds)
@@ -135,17 +200,23 @@ class PageMeta
       wanted.empty? ? [] : model.all.select { |record| wanted.include?(record.id.to_s) }
     end
 
+    # plain text of an HTML snippet; `strip_tags` escapes "&" and "<", which the view escapes once more
+    def plain(text)
+      CGI.unescapeHTML(ActionController::Base.helpers.strip_tags(text.to_s)).squish
+    end
+
     def describe(text, fallback)
-      text = ActionController::Base.helpers.strip_tags(text.to_s).squish
+      text = plain(text)
       text = fallback if text.blank?
       text.truncate(DESCRIPTION_LENGTH, separator: " ")
     end
 
     def found(page)
+      json_ld = [ page[:json_ld], breadcrumb_json_ld(page[:breadcrumb]) ].compact.flatten
       Result.new(status: :ok, locale: locale, html_lang: HTML_LANGS.fetch(locale.to_s), og_locale: OG_LOCALES.fetch(locale.to_s),
                  title: page[:title], description: page[:description], image: page[:image],
                  canonical: canonical_url, alternates: self.class.alternates(base_url, path), robots: page[:robots],
-                 price: page[:price], currency: page[:currency], json_ld: page[:json_ld], content: page[:content])
+                 price: page[:price], currency: page[:currency], json_ld: json_ld, content: page[:content])
     end
 
     def not_found

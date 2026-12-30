@@ -10,7 +10,8 @@ import ProductDetails, { type ProductWithExtras } from '../components/ProductDet
 import ProductNavigation from '../components/ProductNavigation.vue'
 import { useActiveSection } from '../composables/useActiveSection'
 import { NotFoundError, useLoader } from '../composables/useLoader'
-import { usePageTitle } from '../composables/usePageTitle'
+import { useDocumentTitle } from '../composables/usePageTitle'
+import { useSeoTitles } from '../composables/useSeoTitles'
 import { coverFirst } from '../product'
 
 const { t } = useI18n()
@@ -51,7 +52,14 @@ const { data, loading, notFound, failed } = useLoader<Loaded>(async () => {
 
 const missing = computed(() => notFound.value || failed.value)
 const title = computed(() => (missing.value ? t('NOT_FOUND') : data.value?.product.name))
-usePageTitle(title)
+const seoTitles = useSeoTitles()
+useDocumentTitle(() =>
+  missing.value
+    ? seoTitles.notFound()
+    : data.value
+      ? seoTitles.product(data.value.collection, data.value.product)
+      : undefined,
+)
 useActiveSection(() =>
   data.value ? (data.value.collection.has_accessories ? 'accessories' : 'collections') : undefined,
 )

@@ -89,5 +89,13 @@
   "PRIVACY_S7_TITLE": "Drepturile tale",
   "PRIVACY_S7_BODY": "Poți cere accesul la datele tale, rectificarea, ștergerea, restricționarea sau portabilitatea lor, te poți opune prelucrării și îți poți retrage consimțământul oricând. Poți depune și o plângere la autoritatea de protecție a datelor din țara ta (în România, ANSPDCP). Scrie la adresa de contact de mai sus.",
   "PRIVACY_S8_TITLE": "Modificări",
-  "PRIVACY_S8_BODY": "Dacă schimbăm modul în care site-ul prelucrează datele, vom actualiza această pagină."
+  "PRIVACY_S8_BODY": "Dacă schimbăm modul în care site-ul prelucrează datele, vom actualiza această pagină.",
+  "SEO_HOME_TITLE": "Zlata moda de nuntă – rochii de mireasă și accesorii",
+  "SEO_COLLECTIONS_TITLE": "Colecții de rochii de mireasă {'|'} Zlata",
+  "SEO_ACCESSORIES_TITLE": "Accesorii pentru mireasă {'|'} Zlata",
+  "SEO_CONTACTS_TITLE": "Contacte și programare probă {'|'} Zlata",
+  "SEO_COLLECTION_TITLE": "Colecția de rochii de mireasă {name} {'|'} Zlata",
+  "SEO_ACCESSORY_COLLECTION_TITLE": "{name} – accesorii pentru mireasă {'|'} Zlata",
+  "SEO_PRODUCT_TITLE": "Rochie de mireasă {name} – colecția {collection} {'|'} Zlata",
+  "SEO_ACCESSORY_TITLE": "{name} – accesoriu pentru mireasă {'|'} Zlata"
 }
