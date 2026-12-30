@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import type { Locale } from '@shared/types'
-import { useSwitchLanguage } from '../locale'
+import { htmlLang } from '@shared/i18n/locale'
+import { useLanguageHref, useSwitchLanguage } from '../locale'
 
 // Text codes instead of flags: always visible, nothing to open, readable by screen readers through the full name.
 const languages: { key: Locale; code: string; title: string }[] = [
@@ -13,19 +14,28 @@ const languages: { key: Locale; code: string; title: string }[] = [
 
 const { locale, t } = useI18n()
 const switchLanguage = useSwitchLanguage()
+const languageHref = useLanguageHref()
+
+// A click with a modifier key or a non-left button is left to the browser (open in a new tab).
+function onClick(event: MouseEvent, locale: Locale) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  void switchLanguage(locale)
+}
 </script>
 
 <template>
   <ul class="language-selector" :aria-label="t('LANGUAGE')">
     <li v-for="language in languages" :key="language.key">
       <a
-        href="#"
+        :href="languageHref(language.key)"
+        :hreflang="htmlLang(language.key)"
         :title="language.title"
         :aria-label="language.title"
         :data-locale="language.key"
         :aria-current="language.key === locale ? 'true' : undefined"
         :class="{ active: language.key === locale }"
-        @click.prevent="switchLanguage(language.key)"
+        @click="onClick($event, language.key)"
       >
         {{ language.code }}
       </a>

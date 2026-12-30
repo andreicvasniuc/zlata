@@ -1,7 +1,7 @@
 import { createI18n } from 'vue-i18n'
 import { currentLocale } from '../api'
 import type { Locale } from '../types'
-import { DEFAULT_LOCALE, FALLBACK_LOCALE, saveLocale } from './locale'
+import { DEFAULT_LOCALE, FALLBACK_LOCALE, htmlLang, saveLocale } from './locale'
 
 export type Messages = Record<string, string>
 type Loader = () => Promise<{ default: Messages }>
@@ -43,7 +43,7 @@ export function createAppI18n(namespace: Namespace, locale: Locale = DEFAULT_LOC
     i18n.global.locale.value = target
     currentLocale.value = target
     saveLocale(target)
-    document.documentElement.lang = target
+    document.documentElement.lang = htmlLang(target)
   }
 
   return { i18n, setLocale, ensureLoaded }

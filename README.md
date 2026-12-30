@@ -131,6 +131,7 @@ Runs the app the way Heroku does (`RAILS_ENV=production`, no development gems, c
 | `RAILS_ENV`, `RACK_ENV`, `LANG` | `production`, `production`, `en_US.UTF-8` on Heroku. `RAILS_SERVE_STATIC_FILES` is no longer needed |
 | `gmail_username`, `gmail_password`, `to_email` | Contact form email (Gmail SMTP) |
 | `GA_MEASUREMENT_ID` | GA4 measurement ID (`G-…`). Set only on production: without it the public site has no analytics code, consent banner or events. See `docs/SEO_IMPROVEMENT_PLAN.md`, Phase 0 |
+| `SITE_URL` | Public origin of the site (`https://zlata-weddingfashion.com`, no path). Set on production: canonical URLs, hreflang and the sitemap use it instead of the request host, and `www.<host>` is redirected (301) to it. Unset locally: the request host is used and nothing is redirected |
 | `FORCE_SSL` | Set to `false` to disable the HTTPS redirect (local production runs only) |
 | `MONGO_URI`, `MONGO_TEST_URI` | MongoDB for development and tests (set by `docker-compose.yml`) |
 

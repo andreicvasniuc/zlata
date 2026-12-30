@@ -30,5 +30,10 @@ module IshopWeb
     config.i18n.enforce_available_locales = false
     config.i18n.available_locales = [:ua, :ru, :ro, :en]
     config.i18n.default_locale = :en
+
+    # Text answers (HTML shell, JS, CSS, API, sitemap) are sent compressed. Before everything else, to cover static files too.
+    config.middleware.insert_before 0, Rack::Deflater, include: %w[
+      text/html text/css text/plain text/javascript application/javascript application/json application/xml image/svg+xml
+    ]
   end
 end

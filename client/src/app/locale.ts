@@ -1,7 +1,7 @@
 import { computed, inject, type InjectionKey } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { currentLocale } from '@shared/api'
-import { isLocale } from '@shared/i18n/locale'
+import { DEFAULT_LOCALE, isLocale } from '@shared/i18n/locale'
 import type { Locale } from '@shared/types'
 
 // main.ts provides the function that loads a locale's messages and makes it the current one.
@@ -27,16 +27,32 @@ export function useLocalePath() {
 
 const LOCALE_PREFIX = /^\/(en|ua|ru|ro)(?=\/|$)/
 
-// Moves to the current page in another language (always with a prefix, so the URL says which language it is).
+// The path of a page in another language. Ukrainian, the default, lives at the unprefixed URL (its canonical one),
+// the others at a prefixed one, so the URL says which language it is.
+export function pathInLocale(path: string, locale: Locale): string {
+  const rest = path.replace(LOCALE_PREFIX, '')
+  if (locale === DEFAULT_LOCALE) return rest || '/'
+  return `/${locale}${rest === '/' ? '' : rest}`
+}
+
+// The real link to the current page in another language, for crawlers and "open in a new tab".
+export function useLanguageHref() {
+  const route = useRoute()
+  const router = useRouter()
+  return (locale: Locale): string =>
+    router.resolve({ path: pathInLocale(route.path, locale), query: route.query, hash: route.hash }).href
+}
+
+// Moves to the current page in another language.
 export function useSwitchLanguage() {
   const route = useRoute()
   const router = useRouter()
   const setLocale = useSetLocale()
 
   return async (locale: Locale) => {
-    if (locale === currentLocale.value && route.params.locale === locale) return
+    const path = pathInLocale(route.path, locale)
+    if (locale === currentLocale.value && path === route.path) return
     await setLocale(locale)
-    const rest = route.path.replace(LOCALE_PREFIX, '')
-    await router.replace({ path: `/${locale}${rest === '/' ? '' : rest}`, query: route.query, hash: route.hash })
+    await router.replace({ path, query: route.query, hash: route.hash })
   }
 }

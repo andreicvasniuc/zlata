@@ -46,4 +46,51 @@ describe('LanguageSelector', () => {
 
     expect(router.currentRoute.value.fullPath).toBe('/en/collection-queen/diana')
   })
+
+  it('links every language to the same page for crawlers: Ukrainian unprefixed, the rest prefixed', async () => {
+    const { wrapper } = await mountWithApp(LanguageSelector, { path: '/ro/collections?x=1#top', locale: 'ro' })
+
+    const hrefs = Object.fromEntries(wrapper.findAll('a').map((link) => [link.attributes('data-locale'), link.attributes('href')]))
+    expect(hrefs).toEqual({
+      en: '/en/collections?x=1#top',
+      ua: '/collections?x=1#top',
+      ro: '/ro/collections?x=1#top',
+      ru: '/ru/collections?x=1#top',
+    })
+    expect(wrapper.get('a[data-locale="ua"]').attributes('hreflang')).toBe('uk')
+  })
+
+  it('links Ukrainian and the other languages of the home page', async () => {
+    const { wrapper } = await mountWithApp(LanguageSelector, { path: '/en', locale: 'en' })
+
+    expect(wrapper.get('a[data-locale="ua"]').attributes('href')).toBe('/')
+    expect(wrapper.get('a[data-locale="ru"]').attributes('href')).toBe('/ru')
+  })
+
+  it('moves to the unprefixed URL when Ukrainian is chosen', async () => {
+    const { wrapper, router } = await mountWithApp(LanguageSelector, { path: '/en/collection-queen/diana' })
+
+    await wrapper.get('a[data-locale="ua"]').trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.fullPath).toBe('/collection-queen/diana')
+  })
+
+  it('does nothing when the current language is chosen again', async () => {
+    const { wrapper, setLocale } = await mountWithApp(LanguageSelector, { path: '/ro/contacts', locale: 'ro' })
+
+    await wrapper.get('a[data-locale="ro"]').trigger('click')
+    await flushPromises()
+
+    expect(setLocale).not.toHaveBeenCalled()
+  })
+
+  it('leaves a click with a modifier key to the browser', async () => {
+    const { wrapper, setLocale } = await mountWithApp(LanguageSelector, { path: '/collections' })
+
+    await wrapper.get('a[data-locale="ro"]').trigger('click', { ctrlKey: true })
+    await flushPromises()
+
+    expect(setLocale).not.toHaveBeenCalled()
+  })
 })

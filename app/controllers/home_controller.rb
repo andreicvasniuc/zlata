@@ -4,7 +4,7 @@ class HomeController < ApplicationController
   def index
     @app_base = "/"
     @ga_measurement_id = ga_measurement_id
-    @meta = PageMeta.new(request.path, base_url: request.base_url).call
+    @meta = PageMeta.new(request.path, base_url: SiteUrl.base(request.base_url)).call
     render :index, status: @meta.status
   end
 

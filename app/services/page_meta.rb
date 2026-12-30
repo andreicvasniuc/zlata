@@ -11,9 +11,25 @@ class PageMeta
   # the saved list is private to a browser: no point in indexing it
   NOINDEX_SECTIONS = %w[saved].freeze
   DESCRIPTION_LENGTH = 200
+  # `ua` is the code of URLs, the API and the database; search engines and browsers need the ISO 639-1 code `uk`.
+  HTML_LANGS = { "en" => "en", "ua" => "uk", "ru" => "ru", "ro" => "ro" }.freeze
+  OG_LOCALES = { "en" => "en_US", "ua" => "uk_UA", "ru" => "ru_RU", "ro" => "ro_RO" }.freeze
+  X_DEFAULT_LOCALE = "en".freeze
 
-  Result = Struct.new(:status, :locale, :title, :description, :image, :canonical, :alternates, :robots,
+  Result = Struct.new(:status, :locale, :html_lang, :og_locale, :title, :description, :image, :canonical, :alternates, :robots,
                       :price, :currency, :json_ld, keyword_init: true)
+
+  # The default locale (Ukrainian) lives at the unprefixed URL, so that `/` and `/ua` are not two canonical pages.
+  def self.url(base_url, code, path = nil)
+    prefix = code.to_s == DEFAULT_LOCALE ? nil : code
+    "#{base_url}/#{[prefix, path.presence].compact.join('/')}"
+  end
+
+  # hreflang => URL for a page (`path` without locale, e.g. "queen/diana"): every language and x-default
+  def self.alternates(base_url, path)
+    LOCALES.to_h { |code| [HTML_LANGS.fetch(code), url(base_url, code, path)] }
+           .merge("x-default" => url(base_url, X_DEFAULT_LOCALE, path))
+  end
 
   # `path` is the request path without any preview prefix; `base_url` is e.g. "https://zlata-weddingfashion.com".
   def initialize(path, base_url:)
@@ -87,7 +103,7 @@ class PageMeta
         "name" => product.name,
         "description" => page[:description],
         "image" => page[:image],
-        "url" => url_for_path(@locale),
+        "url" => canonical_url,
         "offers" => { "@type" => "AggregateOffer", "lowPrice" => product.price, "priceCurrency" => product.currency }
       }.compact
     end
@@ -103,22 +119,23 @@ class PageMeta
     end
 
     def found(page)
-      Result.new(status: :ok, locale: locale, title: page[:title], description: page[:description], image: page[:image],
-                 canonical: url_for_path(@locale), alternates: alternates, robots: page[:robots],
+      Result.new(status: :ok, locale: locale, html_lang: HTML_LANGS.fetch(locale.to_s), og_locale: OG_LOCALES.fetch(locale.to_s),
+                 title: page[:title], description: page[:description], image: page[:image],
+                 canonical: canonical_url, alternates: self.class.alternates(base_url, path), robots: page[:robots],
                  price: page[:price], currency: page[:currency], json_ld: page[:json_ld])
     end
 
     def not_found
-      Result.new(status: :not_found, locale: locale, title: "#{I18n.t('seo.not_found')} | #{site_name}",
-                 description: nil, image: nil, canonical: nil, alternates: {}, robots: "noindex")
+      Result.new(status: :not_found, locale: locale, html_lang: HTML_LANGS.fetch(locale.to_s), og_locale: nil,
+                 title: "#{I18n.t('seo.not_found')} | #{site_name}", description: nil, image: nil, canonical: nil,
+                 alternates: {}, robots: "noindex")
     end
 
-    # The unprefixed URL is the default (x-default); every locale also has a prefixed URL.
-    def alternates
-      LOCALES.to_h { |code| [code, url_for_path(code)] }.merge("x-default" => url_for_path(nil))
+    def path
+      segments.join("/")
     end
 
-    def url_for_path(prefix)
-      "#{base_url}/#{[prefix, *segments].compact.join('/')}"
+    def canonical_url
+      self.class.url(base_url, locale, path)
     end
 end
