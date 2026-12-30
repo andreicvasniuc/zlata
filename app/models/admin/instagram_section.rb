@@ -35,7 +35,9 @@ class Admin::InstagramSection
       next if tile.valid?
 
       invalid = true
-      tile.errors.each { |error| errors.add(:"tiles.#{index}.#{error.attribute}", error.type) }
+      # import, not add: the message stays the tile's own. add would build it by calling a method named
+      # "tiles.0.image_url" on the section, which doesn't exist.
+      tile.errors.each { |error| errors.import(error, attribute: :"tiles.#{index}.#{error.attribute}") }
     end
     return false if invalid
 
