@@ -37,9 +37,10 @@
     <link rel="alternate" hreflang="<%= code %>" href="<%= url %>">
 <% end %>
 <% end %>
-    <%= vite_tags "app" %>
+    <%= vite_tags "app", views: page_chunks(@meta.content) %>
   </head>
   <body>
-    <div id="app"></div>
+    <%# The page content for search engines and the first paint. The app mounts next to it and replaces it once its own data has arrived. %>
+    <div id="app"><% if @meta.content %><div id="server-content"><%= render "home/content/#{@meta.content[:kind]}", content: @meta.content %></div><% end %></div>
   </body>
 </html>

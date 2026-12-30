@@ -231,6 +231,176 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
     end
   end
 
+  describe 'the content in the HTML' do
+    def page(path)
+      @doc = shell(path)
+      @doc.at_css('div#app')
+    end
+
+    before do
+      Admin::Color.create!(name: 'Ivory')
+      Admin::Size.create!(name: 'M')
+    end
+
+    it 'puts the header, the menu, the language links and the footer around every page' do
+      app = page('/en/queen')
+
+      expect(app.css('header.site-header nav.main-menu a').map { |link| link['href'] }).to eq(%w[/en /en/collections /en/accessories /en/contacts])
+      expect(app.at_css('.main-menu li.active a').text.strip).to eq('Collections')
+      expect(app.css('.language-selector a').to_h { |link| [link['hreflang'], link['href']] }).to eq(
+        'en' => 'http://www.example.com/en/queen', 'uk' => 'http://www.example.com/queen',
+        'ro' => 'http://www.example.com/ro/queen', 'ru' => 'http://www.example.com/ru/queen'
+      )
+      expect(app.at_css('.language-selector a[aria-current=true]')['data-locale']).to eq('en')
+      expect(app.at_css('.site-logo img')['src']).to match(%r{\A/build/assets/logo-black-.+\.png\z})
+      expect(app.at_css('footer a')['href']).to eq('/en/privacy')
+    end
+
+    it 'links Ukrainian pages without a prefix' do
+      app = page('/ua/queen')
+
+      expect(app.css('.main-menu a').map { |link| link['href'] }).to eq(%w[/ /collections /accessories /contacts])
+      expect(app.css('.language-selector a[hreflang=uk]').first['aria-current']).to eq('true')
+    end
+
+    it 'has a product page with the name as the only H1, the price, the photos, colors, sizes and the description' do
+      priced = create_product(collection, 'Priced', description: 'A priced dress', price: 1200, currency: 'EUR',
+                                                    color_ids: [Admin::Color.first.id.to_s], size_ids: [Admin::Size.first.id.to_s])
+      create_image(priced, 'https://img.example.test/p1.jpg')
+      create_image(priced, 'https://img.example.test/p2.jpg', is_cover: true)
+
+      app = page('/en/queen/priced')
+
+      expect(app.css('h1').map(&:text)).to eq(%w[Priced])
+      expect(app.at_css('.price').text).to eq('from €1,200')
+      expect(app.css('.gallery a').map { |link| link['href'] }).to eq(%w[https://img.example.test/p2.jpg https://img.example.test/p1.jpg])
+      expect(app.css('.gallery img').map { |image| image['alt'] }).to eq(%w[Priced Priced])
+      expect(app.css('.extra-field').map { |field| [field.at_css('.field-label').text, field.css('.chip').map(&:text)] }).to eq(
+        [ [ 'Colors', %w[Ivory] ], [ 'Sizes', %w[M] ] ]
+      )
+      expect(app.at_css('.description').text).to eq('A priced dress')
+      expect(app.css('.breadcrumb a').map { |link| link['href'] }).to eq(%w[/en /en/collections /en/queen])
+      expect(app.at_css('.breadcrumb .active').text.strip).to eq('Priced')
+      expect(app.at_css('a.inquire')['href']).to eq('/en/contacts?product=Priced')
+    end
+
+    it 'links the previous and the next product, with the position, on a product page' do
+      create_product(collection, 'Second')
+      create_product(collection, 'Third')
+      names = Admin::Collection.find(collection.id).products.select(&:published).map(&:name)
+      middle = names[1]
+
+      app = page("/en/queen/#{middle.downcase}")
+
+      expect(app.css('.navigation a').map { |link| link['href'] }).to eq(names.values_at(0, 2).map { |name| "/en/queen/#{name.downcase}" })
+      expect(app.at_css('.navigation .position').text).to eq('2 / 3')
+    end
+
+    it 'has no navigation on a collection of one product' do
+      expect(page('/en/queen/elayza').at_css('.navigation')).to be_nil
+    end
+
+    it 'says the price is on request when there is none, and leaves out empty colors and sizes' do
+      app = page('/en/queen/elayza')
+
+      expect(app.at_css('.price').text).to eq('Price upon inquiry')
+      expect(app.css('.extra-field')).to be_empty
+    end
+
+    it 'writes a product page in the language of the URL' do
+      Admin::Collection.find(collection.id).products.first.tap { |item| item.update!(name_translations: item.name_translations.merge('ro' => 'Elayza RO')) }
+
+      app = page('/ro/queen/elayza')
+
+      expect(app.at_css('h1').text).to eq('Elayza RO')
+      expect(app.at_css('.price').text).to eq('Preț la cerere')
+    end
+
+    it 'lists the published products of a collection with links, photos and prices' do
+      create_product(collection, 'Secret', published: false)
+      priced = create_product(collection, 'Priced', price: 900, currency: 'USD')
+      create_image(priced, 'https://img.example.test/cover.jpg', is_cover: true)
+
+      app = page('/en/queen')
+
+      expect(app.css('h1').map(&:text)).to eq(%w[Queen])
+      expect(app.css('.portfolio-item a').map { |link| link['href'] }).to contain_exactly('/en/queen/elayza', '/en/queen/priced')
+      expect(app.css('.portfolio-item').find { |item| item.at_css('h3').text == 'Priced' }.then { |item| [ item.at_css('img')['src'], item.at_css('.price').text ] })
+        .to eq([ 'https://img.example.test/cover.jpg', 'from $900' ])
+      expect(app.css('.breadcrumb a').map { |link| link['href'] }).to eq(%w[/en /en/collections])
+    end
+
+    it 'lists the collections on /collections and the accessories on /accessories' do
+      create_collection('Belts', has_accessories: true)
+
+      expect(page('/en/collections').css('.portfolio-item a').map { |link| link['href'] }).to eq(%w[/en/queen])
+      expect(@doc.at_css('h1').text).to eq('All Collections')
+      expect(page('/en/accessories').css('.portfolio-item a').map { |link| link['href'] }).to eq(%w[/en/belts])
+      expect(@doc.at_css('h1').text).to eq('All Accessories')
+      expect(@doc.at_css('.main-menu li.active a').text.strip).to eq('Accessories')
+    end
+
+    it 'shows the home page with the slider and the top dresses' do
+      slider = Admin::Slider.create!(name: 'Home', published: true)
+      slide = slider.slides.create!(title: 'New season', link_text: 'See it', link_url: '/queen', published: true)
+      slide.create_image(url: 'https://img.example.test/slide.jpg')
+      slider.slides.create!(title: 'Draft', published: false)
+      top = create_product(collection, 'Top one', is_top: true)
+      create_image(top, 'https://img.example.test/top.jpg', is_cover: true)
+
+      app = page('/en')
+
+      expect(app.css('h1').map(&:text)).to eq([ 'Zlata wedding fashion' ])
+      expect(app.css('.slide-carousel h2').map(&:text)).to eq([ 'New season' ])
+      expect(app.at_css('.slide-link a')['href']).to eq('/en/queen')
+      expect(app.at_css('.slide-carousel img')['src']).to eq('https://img.example.test/slide.jpg')
+      expect(app.css('.top-products .portfolio-item a').map { |link| link['href'] }).to eq(%w[/en/queen/top-one])
+      expect(app.at_css('.top-products .portfolio-item img')['src']).to eq('https://img.example.test/top.jpg')
+      expect(app.at_css('.main-menu li.active a').text.strip).to eq('Home')
+    end
+
+    it 'shows the home page without a slider' do
+      app = page('/en')
+
+      expect(app.css('.slide-carousel')).to be_empty
+      expect(app.at_css('.top-products')).to be_present
+    end
+
+    it 'lists the contact groups on the contacts page' do
+      group = Admin::ContactGroup.create!(name: 'Sales', css_class: 'ti-mobile', published: true)
+      group.contacts.create!(name: '+380 00 000 00 00', published: true)
+      Admin::ContactGroup.create!(name: 'Hidden', published: false)
+
+      app = page('/en/contacts')
+
+      expect(app.css('h1').map(&:text)).to eq(%w[Contacts])
+      expect(app.css('.contact-card').map { |card| [ card.at_css('h2').text, card.css('.contact-card-value').map(&:text) ] }).to eq(
+        [ [ 'Sales', [ '+380 00 000 00 00' ] ] ]
+      )
+    end
+
+    it 'escapes the texts' do
+      create_product(collection, '<b>Bold</b>', description: '<script>alert(1)</script>')
+
+      page('/en/queen/bold')
+
+      expect(response.body).not_to include('<script>alert')
+      expect(response.body).not_to include('<b>Bold</b>')
+    end
+
+    it 'leaves the saved list, the privacy policy and the not-found page to the app' do
+      %w[/en/saved /en/privacy /en/nope].each do |path|
+        expect(page(path).element_children).to be_empty, path
+      end
+    end
+
+    it 'puts one shell in the page: the app finds its content in #app' do
+      app = page('/en/queen')
+
+      expect(app.element_children.map { |node| node['id'] }).to eq(%w[server-content])
+    end
+  end
+
   describe 'the HTML shell' do
     it 'loads the new app and is not cached' do
       shell('')

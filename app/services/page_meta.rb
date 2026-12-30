@@ -1,8 +1,10 @@
 # Resolves a public URL path to the meta data of the HTML shell: title, description, Open Graph image, canonical URL,
 # hreflang alternates, the price of a product (Open Graph and schema.org JSON-LD) and the HTTP status (404 for an unknown or unpublished collection/product).
+# It also loads the records behind the content that Rails renders inside the shell (`content`, see app/views/home/content).
 #
 # Paths: `/(:locale)`, `/collections`, `/accessories`, `/contacts`, `/privacy`, `/:collection`, `/:collection/:product`.
-# One query per request, and only for collection and product pages.
+# A collection or product page reads one collection (the product page also the colors and sizes); the home page the
+# slider and the top products; the list pages the collections; the contacts page the contact groups.
 class PageMeta
   LOCALES = %w[en ua ru ro].freeze
   DEFAULT_LOCALE = "ua".freeze
@@ -17,7 +19,7 @@ class PageMeta
   X_DEFAULT_LOCALE = "en".freeze
 
   Result = Struct.new(:status, :locale, :html_lang, :og_locale, :title, :description, :image, :canonical, :alternates, :robots,
-                      :price, :currency, :json_ld, keyword_init: true)
+                      :price, :currency, :json_ld, :content, keyword_init: true)
 
   # The default locale (Ukrainian) lives at the unprefixed URL, so that `/` and `/ua` are not two canonical pages.
   def self.url(base_url, code, path = nil)
@@ -61,7 +63,7 @@ class PageMeta
     # { title:, description:, image: } for a known page, nil for an unknown one
     def resolve
       case segments
-      in [] then { title: site_name, description: site_name }
+      in [] then { title: site_name, description: site_name, content: home_content }
       in [section] if SECTIONS.key?(section) then section_page(section)
       in [collection_slug] then collection_page(collection_slug)
       in [collection_slug, product_slug] then product_page(collection_slug, product_slug)
@@ -72,7 +74,20 @@ class PageMeta
     def section_page(section)
       title = I18n.t("seo.#{SECTIONS.fetch(section)}")
       { title: "#{title} | #{site_name}", description: "#{site_name}: #{title}",
-        robots: ("noindex" if NOINDEX_SECTIONS.include?(section)) }
+        robots: ("noindex" if NOINDEX_SECTIONS.include?(section)), content: section_content(section) }
+    end
+
+    # The saved list and the privacy policy are drawn by the app alone.
+    def section_content(section)
+      case section
+      when "collections" then { kind: :collection_list, accessories: false, collections: Collection.published_dresses.to_a }
+      when "accessories" then { kind: :collection_list, accessories: true, collections: Collection.published_accessories.to_a }
+      when "contacts" then { kind: :contacts, groups: ContactGroup.published_contact_groups.to_a }
+      end
+    end
+
+    def home_content
+      { kind: :home, slider: Slider.first_published, products: Product.top_list }
     end
 
     def collection_page(slug)
@@ -80,7 +95,7 @@ class PageMeta
       return unless collection
 
       { title: "#{collection.name} | #{site_name}", description: describe(collection.description, collection.name),
-        image: collection.image&.url }
+        image: collection.image&.url, content: { kind: :collection, collection: collection } }
     end
 
     def product_page(collection_slug, product_slug)
@@ -90,7 +105,9 @@ class PageMeta
 
       images = product.images.to_a
       cover = images.find(&:is_cover) || images.first
-      page = { title: "#{product.name} | #{site_name}", description: describe(product.description, product.name), image: cover&.url }
+      page = { title: "#{product.name} | #{site_name}", description: describe(product.description, product.name), image: cover&.url,
+               content: { kind: :product, collection: collection, product: product,
+                          colors: chosen(Color, product.color_ids), sizes: chosen(Size, product.size_ids) } }
       page.merge!(price: product.price, currency: product.currency, json_ld: product_json_ld(product, page)) if product.price
       page
     end
@@ -109,7 +126,13 @@ class PageMeta
     end
 
     def find_collection(slug)
-      Collection.published.where(_slugs: slug).only(:name, :description, :_slugs, :image, :products).first
+      Collection.published.where(_slugs: slug).only(:name, :description, :_slugs, :image, :products, :has_accessories).first
+    end
+
+    # the colors or sizes of a product, by the ids it stores (strings or ObjectIds)
+    def chosen(model, ids)
+      wanted = Array(ids).map(&:to_s)
+      wanted.empty? ? [] : model.all.select { |record| wanted.include?(record.id.to_s) }
     end
 
     def describe(text, fallback)
@@ -122,7 +145,7 @@ class PageMeta
       Result.new(status: :ok, locale: locale, html_lang: HTML_LANGS.fetch(locale.to_s), og_locale: OG_LOCALES.fetch(locale.to_s),
                  title: page[:title], description: page[:description], image: page[:image],
                  canonical: canonical_url, alternates: self.class.alternates(base_url, path), robots: page[:robots],
-                 price: page[:price], currency: page[:currency], json_ld: page[:json_ld])
+                 price: page[:price], currency: page[:currency], json_ld: page[:json_ld], content: page[:content])
     end
 
     def not_found

@@ -72,20 +72,13 @@ It never resets, stashes or force-pushes.
 **Parameter:** `-Name` (required, first position), e.g. `feat/my-change`.
 
 1. Validate the name with `git check-ref-format --branch <name>`.
-2. `Assert-CleanTree`. Untracked files are allowed and stay in place.
-3. `git fetch origin --prune`, then stop if the branch already exists locally or on `origin`.
-4. `Sync-Develop`.
-5. `git switch -c <name>`, then print the branch and the commit it starts from.
+2. `git fetch origin --prune`, then stop if the branch already exists locally or on `origin`.
+3. `Sync-Develop`.
+4. `git switch -c <name>`, then print the branch and the commit it starts from.
 
 The new branch isn't pushed; `pr.ps1` does that.
 
-If you already started working on `develop`, the script stops and prints this way out:
-
-```powershell
-git stash -u
-.\new-branch.ps1 feat/my-change
-git stash pop
-```
+There is no clean-tree check: uncommitted changes and new files come with you to the new branch. If they clash with what is on `develop`, git refuses to switch or to update and nothing is lost.
 
 ## 4. `pr.ps1`
 
@@ -120,8 +113,9 @@ Chosen from `git diff --name-only origin/develop...HEAD`:
 | `public/build/` only | also rspec: its specs check the build manifest |
 | Only docs or scripts | none |
 
-- `build.ps1` goes first because it activates the right Node version.
+- Order: rubocop first (about 20 seconds, so a style error fails fast), then `build.ps1` (it activates the right Node version), then `pnpm check` on the host and rspec in Docker side by side. Only one rspec runs at a time, because it purges the shared test database.
 - Any failure stops the script before the push.
+- A passed check is remembered per committed tree in `.git/pr-checks.json`, so a retry after a failure runs only the failed checks. A new commit that changes a file starts over. `-Recheck` ignores the memory.
 - If the build is out of date, `public/build/` now holds the new one: commit it and run the script again.
 - Playwright isn't included, since it needs running servers, local data and an admin token. Run it by hand for larger UI changes.
 
@@ -178,7 +172,7 @@ What the skill tells Claude to do:
 ## 8. Order of work and testing
 
 - [x] **Setup** (section 1).
-- [x] **Helpers and `new-branch.ps1`.** Test that it stops on: an invalid name, an existing branch, a changed tracked file, and a local-only commit on `develop`. Then create a real branch and delete it.
+- [x] **Helpers and `new-branch.ps1`.** Test that it stops on: an invalid name, an existing branch, a clashing uncommitted change, and a local-only commit on `develop`. Then create a real branch and delete it.
 - [x] **`release.ps1`.** Run it from `develop` and answer `N`: it must sync and show the right commit without deploying. This needs the scripts to be committed or untracked, not modified.
 - [x] **`pr.ps1` without `-Merge`.** Test that it stops on `develop`, with an untracked file, and when behind `origin/develop`. Try each row of the checks table on a throwaway branch.
 - [x] **`/pr` skill, `.gitignore` and documentation.**
