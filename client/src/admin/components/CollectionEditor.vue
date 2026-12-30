@@ -28,7 +28,14 @@ const { busy, run } = useBusy()
 const current = ref<Collection>()
 const image = ref<ImageFile>()
 const tab = ref<'basic' | 'images'>('basic')
-const form = reactive({ name: '', description: '', published: false, has_accessories: false })
+const form = reactive({
+  name: '',
+  description: '',
+  seo_title: '',
+  seo_description: '',
+  published: false,
+  has_accessories: false,
+})
 
 function reset() {
   current.value = props.collection
@@ -36,6 +43,8 @@ function reset() {
   tab.value = props.startTab ?? 'basic'
   form.name = props.collection?.name ?? ''
   form.description = props.collection?.description ?? ''
+  form.seo_title = props.collection?.seo_title ?? ''
+  form.seo_description = props.collection?.seo_description ?? ''
   form.published = !!props.collection?.published
   form.has_accessories = !!props.collection?.has_accessories
 }
@@ -100,6 +109,23 @@ async function upload(url: string) {
           rows="4"
           class="w-full"
           :placeholder="t('ENTER_DESCRIPTION')"
+        />
+      </FormRow>
+      <FormRow :label="t('SEO_TITLE')" for="collection-seo-title">
+        <InputText
+          id="collection-seo-title"
+          v-model="form.seo_title"
+          class="w-full"
+          :placeholder="t('ENTER_SEO_TITLE')"
+        />
+      </FormRow>
+      <FormRow :label="t('SEO_DESCRIPTION')" for="collection-seo-description">
+        <Textarea
+          id="collection-seo-description"
+          v-model="form.seo_description"
+          rows="3"
+          class="w-full"
+          :placeholder="t('ENTER_SEO_DESCRIPTION')"
         />
       </FormRow>
       <FormRow :label="t('PUBLISHED')" for="collection-published">

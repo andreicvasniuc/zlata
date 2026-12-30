@@ -1,9 +1,26 @@
 en:
   seo:
     site_name: "Zlata wedding fashion"
-    all_collections: "All Collections"
-    all_accessories: "All Accessories"
-    contacts: "Contacts"
     privacy: "Privacy policy"
     saved: "Saved dresses"
     not_found: "Page not found"
+    # Titles and descriptions of the pages that have no text of their own. Each `*_title` is the twin of a `SEO_*_TITLE`
+    # key in client/src/shared/locales/app/en.json and must have the same text (spec/locales/seo_spec.rb checks it).
+    # Placeholders: name (collection or product), collection (the collection of a product).
+    templates:
+      home_title: "Zlata wedding fashion – wedding dresses and accessories"
+      home_description: "Browse Zlata wedding dress collections and accessories, see photos of every model and book a fitting."
+      collections_title: "Wedding dress collections | Zlata"
+      collections_description: "All Zlata wedding dress collections in one place. Browse the models, view photos and book a fitting."
+      accessories_title: "Bridal accessories | Zlata"
+      accessories_description: "Bridal accessories by Zlata to go with a wedding dress. Browse the collections and get in touch with us."
+      contacts_title: "Contacts and fitting requests | Zlata"
+      contacts_description: "Contact Zlata wedding fashion: bridal showroom and wholesale enquiries. Send a message or ask for a fitting."
+      collection_title: "%{name} wedding dress collection | Zlata"
+      collection_description: "The %{name} collection of wedding dresses by Zlata. Browse all models and book a fitting."
+      accessory_collection_title: "%{name} – bridal accessories | Zlata"
+      accessory_collection_description: "%{name}: bridal accessories by Zlata. Browse the models and get in touch with us."
+      product_title: "%{name} wedding dress – %{collection} collection | Zlata"
+      product_description: "%{name} wedding dress from the %{collection} collection by Zlata. See the photos and book a fitting."
+      accessory_title: "%{name} – bridal accessory | Zlata"
+      accessory_description: "%{name}, a bridal accessory by Zlata. See the photos and get in touch with us."

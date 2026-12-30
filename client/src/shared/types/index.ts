@@ -21,6 +21,9 @@ export interface Product {
   description?: string
   // text of the "Details & Fabric" section of the product page; blank means the site-wide default (ProductInfo)
   details_text?: string | null
+  // title and description in search results; blank means the template of the server (config/locales/seo.*.yml)
+  seo_title?: string | null
+  seo_description?: string | null
   published: boolean
   is_top?: boolean
   size_ids: Id[]
@@ -80,6 +83,8 @@ export interface Collection {
   id: Id
   name: string
   description?: string
+  seo_title?: string | null
+  seo_description?: string | null
   published: boolean
   has_accessories?: boolean
   slug: string

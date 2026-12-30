@@ -4,6 +4,8 @@ import { adminApi } from '../index'
 export interface CollectionInput {
   name: string
   description?: string
+  seo_title?: string
+  seo_description?: string
   published?: boolean
   has_accessories?: boolean
 }

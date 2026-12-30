@@ -10,6 +10,10 @@ module CollectionConcern
     field :description, type: String, localize: true
     field :published, type: Mongoid::Boolean
     field :has_accessories, type: Mongoid::Boolean
+    # Search result title and description of the page. Blank means the template of config/locales/seo.*.yml, so they never
+    # fall back to another locale: that would show English text in a Ukrainian result.
+    field :seo_title, type: String, localize: true, fallbacks: false
+    field :seo_description, type: String, localize: true, fallbacks: false
 
     index name: 1
     index published: 1

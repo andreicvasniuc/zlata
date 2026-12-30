@@ -186,6 +186,8 @@ describe('ProductEditor form', () => {
       name: 'Elayza 2',
       description: 'Lace',
       details_text: '',
+      seo_title: '',
+      seo_description: '',
       published: true,
       is_top: false,
       size_ids: ['s1'],
@@ -214,6 +216,26 @@ describe('ProductEditor form', () => {
       'queen',
       'elayza',
       expect.objectContaining({ details_text: 'Silk and lace' }),
+    )
+  })
+
+  it('shows and sends the title and description for search results', async () => {
+    vi.mocked(productsApi.update).mockResolvedValue(product([]))
+    mountEditor({ ...product([]), seo_title: 'Buy Elayza', seo_description: null }, 'basic')
+    await flush()
+
+    expect((document.getElementById('product-seo-title') as HTMLInputElement).value).toBe('Buy Elayza')
+    expect((document.getElementById('product-seo-description') as HTMLTextAreaElement).value).toBe('')
+
+    setValue(document.getElementById('product-seo-description'), 'A lace dress')
+    await flush()
+    byTestId('editor-save')!.click()
+    await flush()
+
+    expect(productsApi.update).toHaveBeenCalledWith(
+      'queen',
+      'elayza',
+      expect.objectContaining({ seo_title: 'Buy Elayza', seo_description: 'A lace dress' }),
     )
   })
 
@@ -289,6 +311,8 @@ describe('ProductEditor form', () => {
       name: 'Elayza',
       description: '',
       details_text: '',
+      seo_title: '',
+      seo_description: '',
       published: false,
       is_top: false,
       size_ids: [],

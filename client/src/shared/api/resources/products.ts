@@ -5,6 +5,8 @@ export interface ProductInput {
   name: string
   description?: string
   details_text?: string
+  seo_title?: string
+  seo_description?: string
   published?: boolean
   is_top?: boolean
   size_ids?: Id[]

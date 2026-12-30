@@ -136,6 +136,8 @@ class DataProcessor
         collection["record"] = Admin::Collection.find_or_create_by({ id: collection["_id"]["$oid"] })
         collection["record"].name = collection["name"] || collection["record"].name
         collection["record"].description = collection["description"] || collection["record"].description
+        collection["record"].seo_title = collection["seo_title"] || collection["record"].seo_title
+        collection["record"].seo_description = collection["seo_description"] || collection["record"].seo_description
         collection["record"].published = collection["published"] || collection["record"].published
         collection["record"].has_accessories = collection["has_accessories"] || collection["record"].has_accessories
         collection["record"].save
@@ -156,6 +158,8 @@ class DataProcessor
             productRecord = collection["record"].products.find_or_create_by({ id: product["_id"]["$oid"] })
             productRecord.name = product["name"] || productRecord.name
             productRecord.description = product["description"] || productRecord.description
+            productRecord.seo_title = product["seo_title"] || productRecord.seo_title
+            productRecord.seo_description = product["seo_description"] || productRecord.seo_description
             productRecord.published = product["published"] || productRecord.published
             productRecord.is_top = product["is_top"] || productRecord.is_top
             productRecord.details_text = product["details_text"] || productRecord.details_text

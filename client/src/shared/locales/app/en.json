@@ -89,5 +89,13 @@
   "PRIVACY_S7_TITLE": "Your rights",
   "PRIVACY_S7_BODY": "You can ask us for access to your data, correction, deletion, restriction or portability, object to processing, and withdraw your consent at any time. You can also complain to your data protection authority (in Romania, ANSPDCP). Write to the contact address above.",
   "PRIVACY_S8_TITLE": "Changes",
-  "PRIVACY_S8_BODY": "If we change how the website handles data, we will update this page."
+  "PRIVACY_S8_BODY": "If we change how the website handles data, we will update this page.",
+  "SEO_HOME_TITLE": "Zlata wedding fashion – wedding dresses and accessories",
+  "SEO_COLLECTIONS_TITLE": "Wedding dress collections {'|'} Zlata",
+  "SEO_ACCESSORIES_TITLE": "Bridal accessories {'|'} Zlata",
+  "SEO_CONTACTS_TITLE": "Contacts and fitting requests {'|'} Zlata",
+  "SEO_COLLECTION_TITLE": "{name} wedding dress collection {'|'} Zlata",
+  "SEO_ACCESSORY_COLLECTION_TITLE": "{name} – bridal accessories {'|'} Zlata",
+  "SEO_PRODUCT_TITLE": "{name} wedding dress – {collection} collection {'|'} Zlata",
+  "SEO_ACCESSORY_TITLE": "{name} – bridal accessory {'|'} Zlata"
 }

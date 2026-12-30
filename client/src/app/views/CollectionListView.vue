@@ -7,7 +7,7 @@ import ItemGrid, { type GridItem } from '../components/ItemGrid.vue'
 import NotFoundContent from '../components/NotFoundContent.vue'
 import PageLayout from '../components/PageLayout.vue'
 import { useLoader } from '../composables/useLoader'
-import { usePageTitle } from '../composables/usePageTitle'
+import { useDocumentTitle } from '../composables/usePageTitle'
 import { useLocalePath } from '../locale'
 
 // one view for /collections (dresses) and /accessories
@@ -18,7 +18,7 @@ const localePath = useLocalePath()
 
 const isAccessories = route.meta.page === 'accessories'
 const title = computed(() => t(isAccessories ? 'ALL_ACCESSORIES' : 'ALL_COLLECTIONS'))
-usePageTitle(title)
+useDocumentTitle(() => t(isAccessories ? 'SEO_ACCESSORIES_TITLE' : 'SEO_COLLECTIONS_TITLE'))
 
 const { data, loading, failed } = useLoader(async () => {
   const response = await (isAccessories ? collectionsApi.accessories() : collectionsApi.dresses())

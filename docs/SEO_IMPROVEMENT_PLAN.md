@@ -21,7 +21,7 @@ _Created: 2026-12-29. Based on the code at `fcb059f` and checks of the live site
 
 ## Current state
 
-- The server sends meta tags and an empty `<div id="app"></div>`. All headings, text, links and images need JavaScript.
+- Before Phase 2 the server sent meta tags and an empty `<div id="app"></div>`, so all headings, text, links and images needed JavaScript. Since Phase 2, Rails renders the content of the main pages inside `#app` (see below).
 - `PageMeta` already provides titles, canonical, hreflang, Open Graph, `Product` JSON-LD for priced items and real 404s. `/sitemap.xml` works.
 - 255 published products in 12 collections. Products with a real description (over 30 characters): Ukrainian 12, English 2, Romanian 2, Russian 66. Products with a price: 12.
 - Most collection names are in English in every language. Product titles are only a name, e.g. "Diana | Zlata весільна мода".
@@ -62,12 +62,18 @@ Visitors who decline aren't counted, so use Search Console, not GA4, to judge se
 
 ## Phase 2: Real content in the HTML
 
-- [ ] Render inside `#app`: H1, description, price, breadcrumbs, images with alt text, main menu and links to collections and products.
-- [ ] Cover home, `/collections`, `/accessories`, collection, product and contacts pages. `/saved` stays `noindex` and empty.
-- [ ] Use the same data and wording visitors see, in the language of the URL.
-- [ ] Keep queries light: `PageMeta` already loads the collection for collection and product pages, so reuse it.
+- [x] Render inside `#app`: H1, description, price, breadcrumbs, images with alt text, main menu and links to collections and products. The markup is in `app/views/home/content/` and follows the Vue components' class names; the texts are in `config/locales/shell.*.yml`, which a spec keeps equal to the app's `client/src/shared/locales/app/*.json`
+- [x] Cover home, `/collections`, `/accessories`, collection, product and contacts pages. `/saved` stays `noindex` and empty. `/privacy` and the not-found page also stay empty: the app draws them
+- [x] Use the same data and wording visitors see, in the language of the URL (prices too: `PriceLabel` matches the app's format)
+- [x] Keep queries light: `PageMeta` reuses the collection it already loads for collection and product pages. Home, the list pages and contacts load their own records, and a product page also reads its colors and sizes
 
-**Main risk:** `app.mount('#app')` replaces the Rails content, and the views start with a loading spinner, so the page could flash. Keep the Rails content visible until the first data arrives, then check layout shift on a slow connection. Start with product pages, confirm this works, then do the rest.
+**How it works.** Rails sends the content only when a URL is loaded from the server: the first visit, a refresh, a link opened in a new tab, and every crawler request. Moving between pages inside the site is handled by Vue Router with API calls, as before, with no server HTML. The app mounts next to the server content (hidden, but laid out at window size, so the slider and gallery measure themselves), and removes the server content once every page loader has finished, or after 5 seconds (`client/src/app/handover.ts`). The styles of the page's chunks are linked in the shell (`vite_tags ... views:`), so the content is styled before the app loads.
+
+**Main risk, resolved.** `app.mount('#app')` used to replace the Rails content, and the views start with a loading spinner. The handover above keeps the Rails content visible until the data has arrived. Checked in Chromium on slow 4G on production (2026-12-30): no spinner over the server content, layout shift 0.0005–0.014 on the content pages (below the 0.1 limit), handover after 2.6–4 s.
+
+**Left out of the server version** (the app adds them after the handover): save and share buttons, the mobile menu, the wishlist link, the social icons, the "Ask on" buttons, the contact form, the product info sections, and the steps and Instagram sections on home. On the contacts page the contacts are plain text, not links. Hero slides still have empty alt text (Phase 5).
+
+**Known, not from Phase 2:** the app-drawn not-found page shifts by about 0.13 when it loads, since it never had server content.
 
 ## Phase 3: Titles, descriptions and structured data
 
@@ -120,8 +126,8 @@ The showroom could support local SEO: a Google Business Profile (it [requires](h
 
 ## Checks
 
-- [ ] `spec/requests/public/shell_spec.rb` covers language codes, canonical, host, sitemap, body content and JSON-LD in all four languages. Language codes, canonical, host, `www`, compression and sitemap are covered (Phase 1); body content comes with Phase 2, JSON-LD additions with Phase 3
-- [ ] Vitest and Playwright pass, including the language switcher and the Rails-to-Vue handover
+- [ ] `spec/requests/public/shell_spec.rb` covers language codes, canonical, host, sitemap, body content and JSON-LD in all four languages. Language codes, canonical, host, `www`, compression, sitemap and body content (Phase 2) are covered; JSON-LD additions come with Phase 3
+- [ ] Vitest and Playwright pass, including the language switcher and the Rails-to-Vue handover. Vitest covers the handover (`handover.spec.ts`) and the language switcher; the Playwright specs haven't been run since Phase 2
 - [ ] GA4 sends nothing before consent, nothing from admin, and one page view per page
 - [ ] Rich Results Test passes for a home, collection and priced product page
 - [ ] URL Inspection in Search Console shows the content and the chosen canonical

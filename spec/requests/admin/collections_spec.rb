@@ -31,6 +31,20 @@ RSpec.describe 'Admin collections, products and images', type: :request do
       expect(translations(record, :name)).to eq('en' => 'Spring', 'ua' => 'Spring UA', 'ru' => 'Spring', 'ro' => 'Spring')
     end
 
+    it 'PATCH keeps the search title and description per locale, and POST does not copy them to the others' do
+      collection = create_collection('Spring')
+
+      api_patch '/ua/admin/collections/spring', { collection: { seo_title: 'Весна', seo_description: 'Опис' } }, headers: headers
+
+      expect(response).to have_http_status(:ok)
+      expect(json).to include('seo_title' => 'Весна', 'seo_description' => 'Опис')
+      expect(translations(Admin::Collection.find(collection.id), :seo_title)).to eq('ua' => 'Весна')
+
+      api_post '/admin/collections', { collection: { name: 'Summer', seo_title: 'Summer dresses' } }, headers: headers
+
+      expect(translations(Admin::Collection.find(oid(json)), :seo_title)).to eq('en' => 'Summer dresses')
+    end
+
     it 'GET /admin/collections/:id shows by slug and by id, with products' do
       collection = create_collection('Spring')
       create_product(collection, 'Rose')
@@ -130,6 +144,17 @@ RSpec.describe 'Admin collections, products and images', type: :request do
       expect(json).to include('name' => 'Trandafir', 'is_top' => true)
       record = Admin::Collection.find(collection.id).products.find(product.id)
       expect(translations(record, :name)).to include('en' => 'Rose', 'ro' => 'Trandafir')
+    end
+
+    it 'PATCH keeps the search title and description per locale' do
+      product = create_product(collection, 'Rose')
+
+      api_patch '/ro/admin/collections/spring/products/rose', { product: { seo_title: 'Rochie Rose', seo_description: 'Descriere' } }, headers: headers
+
+      expect(response).to have_http_status(:ok)
+      expect(json).to include('seo_title' => 'Rochie Rose', 'seo_description' => 'Descriere')
+      record = Admin::Collection.find(collection.id).products.find(product.id)
+      expect(translations(record, :seo_title)).to eq('ro' => 'Rochie Rose')
     end
 
     describe 'price' do

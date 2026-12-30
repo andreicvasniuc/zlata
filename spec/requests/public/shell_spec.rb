@@ -19,13 +19,18 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
     doc.at_css(selector)&.[]('content')
   end
 
+  # the schema.org blocks of the page
+  def json_ld(doc)
+    doc.css('script[type="application/ld+json"]').map { |script| JSON.parse(script.text) }
+  end
+
   describe 'static pages' do
     it 'renders the home page in the default locale with alternates for every locale' do
       doc = shell('')
 
       expect(response).to have_http_status(:ok)
       expect(doc.at_css('html')['lang']).to eq('uk')
-      expect(doc.at_css('title').text).to eq('Zlata весільна мода')
+      expect(doc.at_css('title').text).to eq('Zlata весільна мода – весільні сукні та аксесуари')
       expect(doc.at_css('link[rel=canonical]')['href']).to eq('http://www.example.com/')
       hreflangs = doc.css('link[rel=alternate]').to_h { |link| [ link['hreflang'], link['href'] ] }
       expect(hreflangs).to eq(
@@ -58,7 +63,7 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       doc = shell('/en/collections')
 
       expect(doc.at_css('html')['lang']).to eq('en')
-      expect(doc.at_css('title').text).to eq('All Collections | Zlata wedding fashion')
+      expect(doc.at_css('title').text).to eq('Wedding dress collections | Zlata')
       expect(doc.at_css('link[rel=canonical]')['href']).to eq('http://www.example.com/en/collections')
     end
 
@@ -69,8 +74,24 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
 
           expect(response).to have_http_status(:ok)
           expect(doc.at_css('html')['lang']).to eq(locale == 'ua' ? 'uk' : locale)
-          expect(doc.at_css('title').text).to end_with(' | ' + I18n.t('seo.site_name', locale: locale))
+          expect(doc.at_css('title').text).to be_present
         end
+      end
+    end
+  end
+
+  describe 'titles and descriptions of the fixed pages' do
+    it 'gives every page its own title and description, in the language of the URL' do
+      %w[en ua ru ro].each do |locale|
+        pages = [ '', 'collections', 'accessories', 'contacts', 'privacy' ].map do |page|
+          doc = shell("/#{locale}/#{page}")
+          [ doc.at_css('title').text, meta(doc, 'meta[name=description]') ]
+        end
+
+        expect(pages.map(&:first).uniq.size).to eq(pages.size), locale
+        expect(pages.map(&:last).uniq.size).to eq(pages.size), locale
+        expect(pages.first.first).to eq(I18n.t('seo.templates.home_title', locale: locale))
+        expect(pages.first.last).not_to eq(I18n.t('seo.site_name', locale: locale))
       end
     end
   end
@@ -137,12 +158,59 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       doc = shell('/en/queen')
 
       expect(response).to have_http_status(:ok)
-      expect(doc.at_css('title').text).to eq('Queen | Zlata wedding fashion')
+      expect(doc.at_css('title').text).to eq('Queen wedding dress collection | Zlata')
       expect(meta(doc, 'meta[name=description]')).to eq('Dresses for queens')
-      expect(meta(doc, 'meta[property="og:title"]')).to eq('Queen | Zlata wedding fashion')
+      expect(meta(doc, 'meta[property="og:title"]')).to eq('Queen wedding dress collection | Zlata')
       expect(meta(doc, 'meta[property="og:image"]')).to eq('https://img.example.test/collection.jpg')
       expect(meta(doc, 'meta[property="og:url"]')).to eq('http://www.example.com/en/queen')
       expect(doc.at_css('link[hreflang=ru]')['href']).to eq('http://www.example.com/ru/queen')
+    end
+
+    it 'says what the page is in every language, and has its own wording for accessories' do
+      create_collection('Pearls', has_accessories: true, description: '')
+
+      expect(shell('/ua/queen').at_css('title').text).to eq('Колекція весільних суконь Queen | Zlata')
+      expect(shell('/ru/queen').at_css('title').text).to eq('Коллекция свадебных платьев Queen | Zlata')
+      expect(shell('/ro/queen').at_css('title').text).to eq('Colecția de rochii de mireasă Queen | Zlata')
+      doc = shell('/en/pearls')
+      expect(doc.at_css('title').text).to eq('Pearls – bridal accessories | Zlata')
+      expect(meta(doc, 'meta[name=description]')).to eq('Pearls: bridal accessories by Zlata. Browse the models and get in touch with us.')
+    end
+
+    it 'describes a collection without a description from the template' do
+      create_collection('Plain', description: '')
+
+      expect(meta(shell('/en/plain'), 'meta[name=description]')).to eq(
+        'The Plain collection of wedding dresses by Zlata. Browse all models and book a fitting.'
+      )
+    end
+
+    it 'uses its own title and description in the language of the URL, and the template in the others' do
+      custom = create_collection('Custom')
+      custom.update!(seo_title: 'A <b>custom</b> title', seo_description: 'A custom   description')
+      I18n.with_locale(:ua) { custom.update!(seo_title: 'Власний заголовок') }
+
+      doc = shell('/en/custom')
+      expect(doc.at_css('title').text).to eq('A custom title')
+      expect(meta(doc, 'meta[name=description]')).to eq('A custom description')
+      expect(meta(doc, 'meta[property="og:title"]')).to eq('A custom title')
+
+      doc = shell('/ua/custom')
+      expect(doc.at_css('title').text).to eq('Власний заголовок')
+      expect(meta(doc, 'meta[name=description]')).to eq('About Custom')
+      expect(shell('/ro/custom').at_css('title').text).to eq('Colecția de rochii de mireasă Custom | Zlata')
+    end
+
+    it 'ignores a blank own title' do
+      create_collection('Blank').update!(seo_title: '  ')
+
+      expect(shell('/en/blank').at_css('title').text).to eq('Blank wedding dress collection | Zlata')
+    end
+
+    it 'shows an ampersand in its own title once, not escaped twice' do
+      create_collection('Lace').update!(seo_title: 'Lace & tulle')
+
+      expect(shell('/en/lace').at_css('title').text).to eq('Lace & tulle')
     end
 
     it 'keeps the unprefixed URL self-canonical and points x-default to English' do
@@ -171,7 +239,7 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       doc = shell('/en/queen/elayza')
 
       expect(response).to have_http_status(:ok)
-      expect(doc.at_css('title').text).to eq('Elayza | Zlata wedding fashion')
+      expect(doc.at_css('title').text).to eq('Elayza wedding dress – Queen collection | Zlata')
       expect(meta(doc, 'meta[name=description]')).to eq('A very elegant dress')
       expect(meta(doc, 'meta[property="og:image"]')).to eq('https://img.example.test/cover.jpg')
       expect(doc.at_css('link[rel=canonical]')['href']).to eq('http://www.example.com/en/queen/elayza')
@@ -188,12 +256,12 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       end
     end
 
-    it 'has no price tags or JSON-LD without a price' do
+    it 'has no price tags or Product data without a price' do
       doc = shell('/en/queen/elayza')
 
       expect(meta(doc, 'meta[property="og:type"]')).to eq('website')
       expect(doc.at_css('meta[property^="product:price"]')).to be_nil
-      expect(doc.at_css('script[type="application/ld+json"]')).to be_nil
+      expect(json_ld(doc).map { |data| data['@type'] }).to eq(%w[BreadcrumbList])
     end
 
     it 'adds the price as Open Graph tags and schema.org JSON-LD' do
@@ -205,11 +273,12 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       expect(meta(doc, 'meta[property="og:type"]')).to eq('product')
       expect(meta(doc, 'meta[property="product:price:amount"]')).to eq('1200')
       expect(meta(doc, 'meta[property="product:price:currency"]')).to eq('EUR')
-      expect(JSON.parse(doc.at_css('script[type="application/ld+json"]').text)).to eq(
+      expect(json_ld(doc).first).to eq(
         '@context' => 'https://schema.org', '@type' => 'Product', 'name' => 'Priced', 'description' => 'A priced dress',
         'image' => 'https://img.example.test/priced.jpg', 'url' => 'http://www.example.com/en/queen/priced',
         'offers' => { '@type' => 'AggregateOffer', 'lowPrice' => 1200, 'priceCurrency' => 'EUR' }
       )
+      expect(json_ld(doc).map { |data| data['@type'] }).to eq(%w[Product BreadcrumbList])
     end
 
     it 'escapes the product text in the JSON-LD' do
@@ -217,17 +286,92 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
 
       shell('/en/queen/evil')
 
-      expect(response.body.scan('<script type="application/ld+json">').size).to eq(1)
+      blocks = response.body.scan(%r{<script type="application/ld\+json">(.*?)</script>}m).flatten
+      expect(blocks.size).to eq(2)
       expect(response.body).not_to include('<script>alert')
-      json_ld = response.body[%r{<script type="application/ld\+json">(.*?)</script>}m, 1]
-      expect(json_ld).not_to match(/[<>&]/)
-      expect(JSON.parse(json_ld)['name']).to eq('Evil')
+      expect(blocks).to all(satisfy { |data| !data.match?(/[<>&]/) })
+      expect(JSON.parse(blocks.first)['name']).to eq('Evil')
     end
 
-    it 'falls back to the name when there is no description' do
+    it 'says what the page is, with the collection, in every language' do
+      expect(shell('/ua/queen/elayza').at_css('title').text).to eq('Весільна сукня Elayza – колекція Queen | Zlata')
+      expect(shell('/ru/queen/elayza').at_css('title').text).to eq('Свадебное платье Elayza – коллекция Queen | Zlata')
+      expect(shell('/ro/queen/elayza').at_css('title').text).to eq('Rochie de mireasă Elayza – colecția Queen | Zlata')
+    end
+
+    it 'has its own wording for an accessory' do
+      pearls = create_collection('Pearls', has_accessories: true)
+      create_product(pearls, 'Tiara', description: '')
+
+      doc = shell('/en/pearls/tiara')
+
+      expect(doc.at_css('title').text).to eq('Tiara – bridal accessory | Zlata')
+      expect(meta(doc, 'meta[name=description]')).to eq('Tiara, a bridal accessory by Zlata. See the photos and get in touch with us.')
+      expect(shell('/ua/pearls/tiara').at_css('title').text).to eq('Tiara – весільний аксесуар | Zlata')
+    end
+
+    it 'uses its own title and description, in the language of the URL' do
+      custom = create_product(collection, 'Custom')
+      custom.update!(seo_title: 'Buy Custom', seo_description: 'Custom <i>dress</i> by Zlata')
+
+      doc = shell('/en/queen/custom')
+
+      expect(doc.at_css('title').text).to eq('Buy Custom')
+      expect(meta(doc, 'meta[name=description]')).to eq('Custom dress by Zlata')
+      expect(shell('/ro/queen/custom').at_css('title').text).to eq('Rochie de mireasă Custom – colecția Queen | Zlata')
+    end
+
+    it 'falls back to a description from the template when there is none' do
       create_product(collection, 'Plain', description: '')
 
-      expect(meta(shell('/en/queen/plain'), 'meta[name=description]')).to eq('Plain')
+      expect(meta(shell('/en/queen/plain'), 'meta[name=description]')).to eq(
+        'Plain wedding dress from the Queen collection by Zlata. See the photos and book a fitting.'
+      )
+    end
+  end
+
+  describe 'structured data' do
+    it 'describes the organization and the site on the home page, with the social profiles' do
+      SocialNetworking.create!(name: 'Instagram', url: 'https://instagram.com/zlata', published: true)
+      SocialNetworking.create!(name: 'Hidden', url: 'https://hidden.example.test', published: false)
+      SocialNetworking.create!(name: 'Phone', url: 'tel:+40000000', published: true)
+
+      organization, site = json_ld(shell('/en'))
+
+      expect(organization).to include('@type' => 'Organization', 'name' => 'Zlata wedding fashion', 'url' => 'http://www.example.com/en',
+                                      'sameAs' => [ 'https://instagram.com/zlata' ])
+      expect(organization['logo']).to match(%r{\Ahttp://www\.example\.com/build/assets/logo-black-[^/]+\.png\z})
+      expect(site).to include('@type' => 'WebSite', 'name' => 'Zlata wedding fashion', 'url' => 'http://www.example.com/en', 'inLanguage' => 'en')
+    end
+
+    it 'leaves the social profiles out when there are none' do
+      organization, = json_ld(shell('/ro'))
+
+      expect(organization).not_to have_key('sameAs')
+      expect(organization['name']).to eq('Zlata moda de nuntă')
+    end
+
+    it 'puts a breadcrumb trail on the inner pages, like the one on the page' do
+      create_collection('Pearls', has_accessories: true)
+
+      {
+        '/en/collections' => [ [ 'Home', '/en' ], [ 'All Collections', '/en/collections' ] ],
+        '/en/contacts' => [ [ 'Home', '/en' ], [ 'Contacts', '/en/contacts' ] ],
+        '/ua/queen' => [ [ 'Головна', '/' ], [ 'Всі Колекції', '/collections' ], [ 'Queen', '/queen' ] ],
+        '/en/pearls' => [ [ 'Home', '/en' ], [ 'All Accessories', '/en/accessories' ], [ 'Pearls', '/en/pearls' ] ],
+        '/ro/queen/elayza' => [ [ 'Home', '/ro' ], [ 'Toate Colecțiile', '/ro/collections' ], [ 'Queen', '/ro/queen' ], [ 'Elayza', '/ro/queen/elayza' ] ]
+      }.each do |path, trail|
+        breadcrumb = json_ld(shell(path)).find { |data| data['@type'] == 'BreadcrumbList' }
+
+        expect(breadcrumb['itemListElement'].map { |item| [ item['name'], item['item'].delete_prefix('http://www.example.com').presence || '/' ] }).to eq(trail), path
+        expect(breadcrumb['itemListElement'].map { |item| item['position'] }).to eq((1..trail.size).to_a), path
+      end
+    end
+
+    it 'has no breadcrumb on the home page, and no structured data on the saved list or an unknown page' do
+      expect(json_ld(shell('/en')).map { |data| data['@type'] }).not_to include('BreadcrumbList')
+      expect(json_ld(shell('/en/saved'))).to be_empty
+      expect(json_ld(shell('/en/nope'))).to be_empty
     end
   end
 
@@ -422,7 +566,7 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       expect(doc.at_css('link[rel=canonical]')['href']).to eq('https://zlata-weddingfashion.com/en/queen/priced')
       expect(meta(doc, 'meta[property="og:url"]')).to eq('https://zlata-weddingfashion.com/en/queen/priced')
       expect(doc.at_css('link[hreflang=uk]')['href']).to eq('https://zlata-weddingfashion.com/queen/priced')
-      expect(JSON.parse(doc.at_css('script[type="application/ld+json"]').text)['url']).to eq('https://zlata-weddingfashion.com/en/queen/priced')
+      expect(json_ld(doc).first['url']).to eq('https://zlata-weddingfashion.com/en/queen/priced')
     end
 
     it 'ignores a SITE_URL that is not an origin' do
