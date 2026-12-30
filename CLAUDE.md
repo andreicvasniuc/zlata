@@ -32,7 +32,7 @@ Git workflow (needs the GitHub CLI; PRs go to `develop`, not `master`; see READM
 ```powershell
 .\new-branch.ps1 feat/my-change        # update develop, create the branch
 .\pr.ps1 -Title "feat: my change"      # run the checks, push, open the PR (never commits)
-.\pr.ps1 -Merge -SkipChecks            # squash-merge and delete the branch; only after the user confirms
+.\pr.ps1 -Merge -SkipChecks            # squash-merge and delete the branch; only after the user confirms (/pr counts)
 .\release.ps1                          # update develop and deploy it; run by the user
 ```
 

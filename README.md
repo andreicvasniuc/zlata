@@ -151,7 +151,7 @@ One-time setup: `winget install --id GitHub.cli`, open a new terminal, then `gh 
 
 - `pr.ps1` never commits. Before pushing it runs the checks that match the changed files: `.\build.ps1 -Check` and `pnpm check` for the frontend, rspec and rubocop (in Docker) for the backend, and rspec also when `public/build/` changed. Docs and scripts need no checks. There is no CI on GitHub, so these local checks are the only ones. Playwright is not included.
 - If the branch is behind `develop`, merge `origin/develop` into it, run `.\build.ps1` and commit: `public/build/` has to be rebuilt, not merged by hand.
-- In Claude Code, `/pr` reviews and commits the change, writes the PR text, runs `pr.ps1` and asks before merging.
+- In Claude Code, `/pr` reviews and commits the change, writes the PR text and runs `pr.ps1 -Merge`, so the PR is squash-merged without asking again once the checks pass. It stops first if the review finds a problem.
 - `Get-Help .\pr.ps1 -Detailed` (and the same for the other scripts) lists the parameters.
 
 ## Deployment

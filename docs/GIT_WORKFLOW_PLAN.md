@@ -162,12 +162,12 @@ After a deploy, open the site and the admin. If indexes changed, run `heroku run
 What the skill tells Claude to do:
 
 1. Stop on `develop` or `master`, and suggest a name for `new-branch.ps1`.
-2. Read the full diff against `origin/develop`. Report bugs, leftover debug code and secrets before going on.
+2. Read the full diff against `origin/develop`. Stop and report if there are bugs, leftover debug code or secrets.
 3. If `client/src` changed, run `.\build.ps1` so the build goes into the same commit.
 4. Commit with a `feat: ...` or `fix: ...` message. Stage files by name, and ask about any that look unrelated.
 5. Write the PR description to a temporary file outside the repo: what changed, why, and how it was tested.
-6. Run `.\pr.ps1 -Title ... -BodyFile ...` with a 10-minute timeout. If a check fails, report it, and don't use `-SkipChecks` to get past it.
-7. Show the PR link and ask whether to merge. Only after a yes, run `.\pr.ps1 -Merge -SkipChecks -Yes`, provided the commit is the one that passed the checks.
+6. Run `.\pr.ps1 -Title ... -BodyFile ... -Merge -Yes` with a 10-minute timeout, so a PR that passes the checks is merged without asking again. If a check fails, report it, and don't use `-SkipChecks` to get past it.
+7. Report the PR link and whether it was merged.
 8. Never run `release.ps1` or `deploy.ps1`.
 
 ## 7. Documentation
