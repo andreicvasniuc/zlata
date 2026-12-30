@@ -15,6 +15,7 @@
 .DS_Store
 .mcp.json
 .env
+/.claude/settings.local.json
 /mongo-data
 /mongo-data-prod
 /client/playwright-report

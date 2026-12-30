@@ -27,6 +27,15 @@ pnpm exec playwright test e2e/admin/products.spec.ts
 pnpm build                   # vue-tsc, then writes ../public/build
 ```
 
+Git workflow (needs the GitHub CLI; PRs go to `develop`, not `master`; see README, "Daily workflow"):
+
+```powershell
+.\new-branch.ps1 feat/my-change        # update develop, create the branch
+.\pr.ps1 -Title "feat: my change"      # run the checks, push, open the PR (never commits)
+.\pr.ps1 -Merge -SkipChecks            # squash-merge and delete the branch; only after the user confirms (/pr counts)
+.\release.ps1                          # update develop and deploy it; run by the user
+```
+
 ## Frontend build output is committed
 
 Heroku uses only the classic Ruby buildpack and never builds the frontend. Any change under `client/src` needs `pnpm build` and the regenerated `public/build/` in the **same commit**, or production keeps serving the old version. Never hand-edit `public/build/`. `HomeController` renders the HTML shells (`app/views/home/*.html.erb`), and `ViteHelper#vite_tags` reads `public/build/.vite/manifest.json`. If the manifest names a missing file, `ViteHelper::MissingEntry` makes pages return 500. `spec/helpers/vite_helper_spec.rb` and the shell specs catch this.
@@ -46,4 +55,4 @@ Heroku uses only the classic Ruby buildpack and never builds the frontend. Any c
 
 - The API must stay compatible with the old app's responses. `script/api_snapshot.rb` records and compares responses (see README, "Checking the API against the old version").
 - Playwright e2e specs create and delete `e2e-`-prefixed records in the local dev database.
-- Deploy: `.\deploy.ps1` pushes the committed state of `develop` to Heroku app `zlata` (region `eu`, database on Atlas AWS eu-west-1). Deploying to production is outward-facing, so confirm with the user first.
+- Deploy: the normal way is `.\release.ps1`, run by the user. It syncs `develop` with GitHub and calls `.\deploy.ps1`, which pushes the committed state of `develop` to Heroku app `zlata` (region `eu`, database on Atlas AWS eu-west-1). Deploying to production is outward-facing, so never deploy without the user's confirmation.

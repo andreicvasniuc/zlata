@@ -135,15 +135,39 @@ Runs the app the way Heroku does (`RAILS_ENV=production`, no development gems, c
 | `FORCE_SSL` | Set to `false` to disable the HTTPS redirect (local production runs only) |
 | `MONGO_URI`, `MONGO_TEST_URI` | MongoDB for development and tests (set by `docker-compose.yml`) |
 
+## Daily workflow
+
+Changes go to `develop` through squash-merged pull requests.
+
+```powershell
+.\new-branch.ps1 feat/my-change                # 1. update develop, create the branch
+# ...work and commit...
+.\pr.ps1 -Title "feat: my change"              # 2. check, push, open a PR to develop
+.\pr.ps1 -Merge -SkipChecks                    #    squash-merge it and clean up
+.\release.ps1                                  # 3. update develop and deploy it
+```
+
+One-time setup: `winget install --id GitHub.cli`, open a new terminal, then `gh auth login` with an account that can write to the repository.
+
+- `pr.ps1` never commits. Before pushing it runs the checks that match the changed files: `.\build.ps1 -Check` and `pnpm check` for the frontend, rspec and rubocop (in Docker) for the backend, and rspec also when `public/build/` changed. Docs and scripts need no checks. There is no CI on GitHub, so these local checks are the only ones. Playwright is not included.
+- If the branch is behind `develop`, merge `origin/develop` into it, run `.\build.ps1` and commit: `public/build/` has to be rebuilt, not merged by hand.
+- In Claude Code, `/pr` reviews and commits the change, writes the PR text and runs `pr.ps1 -Merge`, so the PR is squash-merged without asking again once the checks pass. It stops first if the review finds a problem.
+- `Get-Help .\pr.ps1 -Detailed` (and the same for the other scripts) lists the parameters.
+
 ## Deployment
 
 Heroku (stack heroku-26), classic Ruby buildpack, manual deploy. Commit a fresh `public/build/` before deploying (see [Build and commit](#build-and-commit)). Production runs as the Heroku app `zlata` in region `eu` (AWS eu-west-1, Ireland), with the MongoDB Atlas M0 cluster in the same AWS region. The Rails 8 cutover procedure is in [DEPLOYMENT_RUNBOOK.md](DEPLOYMENT_RUNBOOK.md); the move to the EU is in [EU_REGION_MIGRATION_PLAN.md](EU_REGION_MIGRATION_PLAN.md).
 
+Deploy `develop` with `release.ps1`. It first brings the local `develop` to the same commit as GitHub, then calls `deploy.ps1`, which asks for confirmation. Use `deploy.ps1` directly to deploy another branch or app.
+
 ```powershell
-.\deploy.ps1                       # pushes develop to zlata, asks for confirmation
+.\release.ps1                      # updates develop, deploys it to zlata, asks for confirmation
+.\deploy.ps1                       # pushes the local develop as it is
 .\deploy.ps1 -Yes                  # no confirmation
 .\deploy.ps1 -Branch <branch> -App <app>
 ```
+
+After a deploy, open the site and the admin. If indexes changed, run `heroku run rails db:mongoid:create_indexes -a zlata`. To roll back, run `heroku rollback -a zlata` (or use the Activity tab in the Heroku dashboard): it restores the previous code, not database changes. Then revert the pull request on `develop`, or the next deploy brings the problem back.
 
 `deploy.ps1` authenticates with a Heroku API key, from `$env:HEROKU_API_KEY` or else the gitignored `.mcp.json` (`mcpServers.heroku.env.HEROKU_API_KEY`). The key is sent as an HTTP header for that one push, so there is no `heroku login`, no `heroku-new` remote and no stored git credential. It pushes the committed state of the branch (uncommitted changes are not deployed) and then prints the latest release. After the first deploy, run `heroku run rails db:mongoid:create_indexes -a zlata` (safe to repeat).
 
@@ -184,6 +208,6 @@ client/             Vue 3 source: src/app (public site), src/admin, src/shared; 
 public/build/       committed Vite build output (do not edit by hand)
 public/data/        import files used by the admin data import
 spec/               request specs
-script/             api_snapshot.rb
+script/             api_snapshot.rb, git_helpers.ps1 (used by new-branch.ps1, pr.ps1, release.ps1)
 docker/             baseline image and prepare script
 ```
