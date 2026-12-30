@@ -4,10 +4,13 @@
 .DESCRIPTION
   Needs the GitHub CLI (gh), logged in with write access. Never commits: commit your work first.
   The checks depend on what the branch changes:
+    backend files              rubocop first (it is quick), in Docker
     client/ or public/build/   .\build.ps1 -Check, then pnpm check
-    backend files              rspec and rubocop, in Docker
+    backend files              rspec, in Docker; it runs side by side with pnpm check
     public/build/              also rspec (its specs check the build manifest)
     only docs or scripts       none
+  A check that passed is remembered for the committed files (in .git/pr-checks.json), so after a failure only the
+  failed ones run again. Any new commit that changes a file starts over.
   Playwright tests are not included. An open pull request for the branch is reused.
 .PARAMETER Title
   Pull request title. Default: the existing pull request's title, or else the last commit's subject.
@@ -17,6 +20,8 @@
   Squash-merge the pull request, update develop and delete the branch here and on GitHub.
 .PARAMETER SkipChecks
   Don't run the checks. Only for a commit that already passed them.
+.PARAMETER Recheck
+  Run every check again, even those that already passed on the same files.
 .PARAMETER Yes
   Don't ask before merging.
 .EXAMPLE
@@ -30,6 +35,7 @@ param(
   [string]$BodyFile,
   [switch]$Merge,
   [switch]$SkipChecks,
+  [switch]$Recheck,
   [switch]$Yes
 )
 
@@ -51,6 +57,30 @@ function Invoke-Check([string]$Name, [scriptblock]$Command) {
   Write-Host "==> $Name"
   & $Command
   if ($LASTEXITCODE -ne 0) { throw "$Name failed (exit code $LASTEXITCODE). Nothing was pushed." }
+}
+
+# Checks that passed are remembered per tree (the committed files), so after a failure only the failed checks run again.
+# The file lives in .git, so it is never committed. -Recheck ignores it.
+$gitDir = Invoke-Git rev-parse --absolute-git-dir
+$passedFile = Join-Path $gitDir 'pr-checks.json'
+$passed = @()
+
+function Save-Passed([string]$Name) {
+  $script:passed += $Name
+  (@{ tree = $script:tree; passed = $script:passed } | ConvertTo-Json -Compress) | Set-Content -LiteralPath $script:passedFile
+}
+
+# Runs a check unless it already passed on this tree; remembers a pass. Returns whether the check is fine.
+function Test-Check([string]$Name, [scriptblock]$Command) {
+  if ($Name -in $script:passed) {
+    Write-Host "==> $Name (passed on this commit before, skipped)"
+    return $true
+  }
+  Write-Host "==> $Name"
+  & $Command
+  if ($LASTEXITCODE -ne 0) { return $false }
+  Save-Passed $Name
+  return $true
 }
 
 # --- 1. Preconditions ---------------------------------------------------------------------------
@@ -83,26 +113,64 @@ if ($SkipChecks) {
   $buildOutput = @($files -match '^public/build/').Count -gt 0
   $backend = @($files -match '^((app|bin|config|db|lib|spec)/|Gemfile|Rakefile$|config\.ru$|\.ruby-version$)').Count -gt 0
 
-  if ($frontend) {
+  $tree = Invoke-Git rev-parse 'HEAD^{tree}'
+  if (-not $Recheck -and (Test-Path -LiteralPath $passedFile)) {
+    $saved = Get-Content -LiteralPath $passedFile -Raw | ConvertFrom-Json
+    if ($saved.tree -eq $tree) { $passed = @($saved.passed) }
+  }
+
+  $failed = @()
+
+  # The quickest check goes first: a style error shows up in seconds, not after the long ones.
+  if ($backend) {
+    if (-not (Test-Check 'rubocop' { docker compose run --rm web bin/rubocop })) { $failed += 'rubocop' }
+  }
+
+  if (-not $failed -and $frontend) {
     Write-Host '==> Checking the committed build'
     # Throws if public/build is stale. It also switches to the Node version that pnpm needs.
     & "$PSScriptRoot/build.ps1" -Check
     # The build writes LF over files that autocrlf checked out as CRLF, so git would report them as modified
     # (and -Merge would refuse to run). The content is the same, so this only refreshes git's index.
     Invoke-Git add --update public/build
-    Push-Location client
-    try {
-      Invoke-Check 'pnpm check' { corepack pnpm check }
-    } finally {
-      Pop-Location
+  }
+
+  if (-not $failed) {
+    $runPnpm = $frontend -and ('pnpm check' -notin $passed)
+    $runRspec = ($backend -or $buildOutput) -and ('rspec' -notin $passed)
+    $pnpmCheck = { Push-Location client; try { corepack pnpm check } finally { Pop-Location } }
+
+    if ($runPnpm -and $runRspec) {
+      # pnpm runs on the host and rspec in Docker, so they run side by side. Only one rspec may run at a time: it
+      # purges the shared test database.
+      Write-Host '==> pnpm check and rspec, side by side (the output of pnpm check follows after rspec)'
+      $pnpmLog = Join-Path ([IO.Path]::GetTempPath()) "pr-pnpm-$PID.log"
+      $corepack = (Get-Command corepack -CommandType Application | Select-Object -First 1).Source
+      $env:NO_COLOR = '1'
+      try {
+        $pnpm = Start-Process -FilePath $corepack -ArgumentList 'pnpm', 'check' -WorkingDirectory (Join-Path $PSScriptRoot 'client') `
+          -RedirectStandardOutput $pnpmLog -RedirectStandardError "$pnpmLog.err" -NoNewWindow -PassThru
+      } finally {
+        Remove-Item Env:NO_COLOR
+      }
+      & docker compose run --rm -e RAILS_ENV=test web bundle exec rspec
+      if ($LASTEXITCODE -eq 0) { Save-Passed 'rspec' } else { $failed += 'rspec' }
+
+      Write-Host '==> pnpm check'
+      $pnpm.WaitForExit()
+      Get-Content -LiteralPath $pnpmLog, "$pnpmLog.err" -ErrorAction SilentlyContinue | Write-Host
+      if ($pnpm.ExitCode -eq 0) { Save-Passed 'pnpm check' } else { $failed += 'pnpm check' }
+      Remove-Item -LiteralPath $pnpmLog, "$pnpmLog.err" -ErrorAction SilentlyContinue
+    } else {
+      if ($frontend -and -not (Test-Check 'pnpm check' $pnpmCheck)) { $failed += 'pnpm check' }
+      if (-not $failed -and ($backend -or $buildOutput) -and
+          -not (Test-Check 'rspec' { docker compose run --rm -e RAILS_ENV=test web bundle exec rspec })) {
+        $failed += 'rspec'
+      }
     }
   }
-  if ($backend -or $buildOutput) {
-    Invoke-Check 'rspec' { docker compose run --rm -e RAILS_ENV=test web bundle exec rspec }
-  }
-  if ($backend) {
-    Invoke-Check 'rubocop' { docker compose run --rm web bin/rubocop }
-  }
+
+  if ($failed) { throw "$($failed -join ' and ') failed. Nothing was pushed." }
   if (-not ($frontend -or $backend)) { Write-Host '==> Only docs or scripts changed: no checks to run' }
   Write-Host "Checks passed for $sha" -ForegroundColor Green
 }

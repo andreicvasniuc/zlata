@@ -113,8 +113,9 @@ Chosen from `git diff --name-only origin/develop...HEAD`:
 | `public/build/` only | also rspec: its specs check the build manifest |
 | Only docs or scripts | none |
 
-- `build.ps1` goes first because it activates the right Node version.
+- Order: rubocop first (about 20 seconds, so a style error fails fast), then `build.ps1` (it activates the right Node version), then `pnpm check` on the host and rspec in Docker side by side. Only one rspec runs at a time, because it purges the shared test database.
 - Any failure stops the script before the push.
+- A passed check is remembered per committed tree in `.git/pr-checks.json`, so a retry after a failure runs only the failed checks. A new commit that changes a file starts over. `-Recheck` ignores the memory.
 - If the build is out of date, `public/build/` now holds the new one: commit it and run the script again.
 - Playwright isn't included, since it needs running servers, local data and an admin token. Run it by hand for larger UI changes.
 
