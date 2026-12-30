@@ -107,6 +107,8 @@ Rules for the drafts:
 - [x] Descriptive alt text, e.g. "Весільна сукня Diana, фото 2", instead of the same name on every photo. Hero slides use the slide title. Texts: `PHOTO_ALT_*` in the app locales and `shell.photo_alt_*`.
 - [ ] Replace the 8 VK photos and check all photos for failures. `script/check_images.rb [BASE_URL]` does the check. Run on production on 2026-12-30 (865 photos): 18 fail. The 8 VK photos (`all-accessories/1701–1708`) time out. 10 `i.ibb.co` photos return 404: the 2019 home slide, `collection-queen/miroslava` and `katerina`, `wedding-dresses-2021/francoize-1`, `autumn-collection-2020/athena`, `wedding-dresses-2020/edita` and `frida`, `wedding-dresses-2018/lorraine`, `wedding-dresses-2017/esther`, `accessoires/wg-01`. 299 photos are over 500 KB, the largest 3.1 MB.
 
+**Checked on production (2026-12-30):** in the served HTML and in Chromium after the handover (no script errors), the first slide and the main product photo are `eager` with `fetchpriority="high"`, the other gallery photos are `lazy`, product photos carry `width=600 height=800`, and the alt text is "ED-03 wedding dress, photo 1" (Ukrainian: "Весільна сукня ED-03, фото 1"); an accessory says "bridal accessory". The accessory page with the VK photos doesn't reach the `load` event within 30 seconds, because those 8 photos hang. Not checked: Russian and Romanian pages, the width and height of the grid photos on the live site, Lighthouse.
+
 **Limit:** without resizing or an image CDN, 400 KB–1.3 MB photos will probably keep mobile loading slow. Uploading smaller copies of the heaviest ones to the same host would help. Revisit the hosting decision if Core Web Vitals stay poor.
 
 ## Phase 6: Off-site
