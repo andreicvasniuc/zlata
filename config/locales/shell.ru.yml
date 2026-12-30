@@ -28,3 +28,5 @@ ru:
     inquire_about: "Спросить о «%{name}»"
     previous: "Предыдущий"
     next: "Следующий"
+    photo_alt_dress: "Свадебное платье %{name}, фото %{n}"
+    photo_alt_accessory: "%{name} – свадебный аксессуар, фото %{n}"

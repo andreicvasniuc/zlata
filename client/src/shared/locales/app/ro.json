@@ -56,6 +56,8 @@
   "INQUIRE_ABOUT": "Întreabă despre „{name}”",
   "ASK_ON": "Întreabă pe {network}",
   "ZOOM_HINT": "Apăsați pentru a mări",
+  "PHOTO_ALT_DRESS": "Rochie de mireasă {name}, foto {n}",
+  "PHOTO_ALT_ACCESSORY": "{name} – accesoriu pentru mireasă, foto {n}",
   "ACTION_EMAIL": "Trimite e-mail",
   "ACTION_CALL": "Sună",
   "ACTION_CHAT": "Scrie pe chat",

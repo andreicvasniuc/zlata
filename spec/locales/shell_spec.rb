@@ -14,7 +14,7 @@ RSpec.describe 'Texts of the server-rendered content' do
 
       expect(shell).not_to be_empty
       shell.each do |key, text|
-        expect(text.gsub('%{name}', '{name}')).to eq(app.fetch(key.to_s.upcase)), "#{locale}: #{key}"
+        expect(text.gsub(/%\{(\w+)\}/, '{\1}')).to eq(app.fetch(key.to_s.upcase)), "#{locale}: #{key}"
       end
     end
   end

@@ -69,8 +69,19 @@ describe('SlideCarousel', () => {
     expect(items).toHaveLength(2)
     expect(items[0]?.get('h2').text()).toBe('First')
     expect(items[0]?.get('img').attributes('src')).toBe('a.jpg')
+    expect(items[0]?.get('img').attributes('alt')).toBe('First')
     expect(items[0]?.get('a').attributes('href')).toBe('/ua/collection-a')
     expect(items[1]?.get('a').attributes('href')).toBe('https://example.com')
+  })
+
+  it('loads the first picture with high priority and the others lazily', async () => {
+    const { wrapper } = await mountWithApp(SlideCarousel, { props: { slides } })
+
+    const [first, second] = wrapper.findAll('.embla__slide img')
+    expect(first?.attributes('fetchpriority')).toBe('high')
+    expect(first?.attributes('loading')).toBe('eager')
+    expect(second?.attributes('fetchpriority')).toBeUndefined()
+    expect(second?.attributes('loading')).toBe('lazy')
   })
 
   it('has no arrows or dots for a single slide', async () => {

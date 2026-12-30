@@ -71,7 +71,7 @@ Visitors who decline aren't counted, so use Search Console, not GA4, to judge se
 
 **Main risk, resolved.** `app.mount('#app')` used to replace the Rails content, and the views start with a loading spinner. The handover above keeps the Rails content visible until the data has arrived. Checked in Chromium on slow 4G on production (2026-12-30): no spinner over the server content, layout shift 0.0005–0.014 on the content pages (below the 0.1 limit), handover after 2.6–4 s.
 
-**Left out of the server version** (the app adds them after the handover): save and share buttons, the mobile menu, the wishlist link, the social icons, the "Ask on" buttons, the contact form, the product info sections, and the steps and Instagram sections on home. On the contacts page the contacts are plain text, not links. Hero slides still have empty alt text (Phase 5).
+**Left out of the server version** (the app adds them after the handover): save and share buttons, the mobile menu, the wishlist link, the social icons, the "Ask on" buttons, the contact form, the product info sections, and the steps and Instagram sections on home. On the contacts page the contacts are plain text, not links. Hero slides now use the slide title as alt text (Phase 5).
 
 **Known, not from Phase 2:** the app-drawn not-found page shifts by about 0.13 when it loads, since it never had server content.
 
@@ -102,10 +102,10 @@ Rules for the drafts:
 
 ## Phase 5: Images and speed
 
-- [ ] Load the first slide and the main product photo with `fetchpriority="high"`; lazy-load the rest of the gallery.
-- [ ] Set width and height so the page doesn't jump.
-- [ ] Descriptive alt text, e.g. "Весільна сукня Diana, фото 2", instead of the same name on every photo. The hero slides have an empty alt today.
-- [ ] Replace the 8 VK photos and check all 849 URLs for failures.
+- [x] Load the first slide and the main product photo with `fetchpriority="high"`; lazy-load the rest of the gallery (app and server content).
+- [x] Set width and height so the page doesn't jump. Gallery and grid photos have `width="600" height="800"`, matching their 3:4 frames; hero slides sit in a fixed-height box and have none.
+- [x] Descriptive alt text, e.g. "Весільна сукня Diana, фото 2", instead of the same name on every photo. Hero slides use the slide title. Texts: `PHOTO_ALT_*` in the app locales and `shell.photo_alt_*`.
+- [ ] Replace the 8 VK photos and check all photos for failures. `script/check_images.rb [BASE_URL]` does the check. Run on production on 2026-12-30 (865 photos): 18 fail. The 8 VK photos (`all-accessories/1701–1708`) time out. 10 `i.ibb.co` photos return 404: the 2019 home slide, `collection-queen/miroslava` and `katerina`, `wedding-dresses-2021/francoize-1`, `autumn-collection-2020/athena`, `wedding-dresses-2020/edita` and `frida`, `wedding-dresses-2018/lorraine`, `wedding-dresses-2017/esther`, `accessoires/wg-01`. 299 photos are over 500 KB, the largest 3.1 MB.
 
 **Limit:** without resizing or an image CDN, 400 KB–1.3 MB photos will probably keep mobile loading slow. Uploading smaller copies of the heaviest ones to the same host would help. Revisit the hosting decision if Core Web Vitals stay poor.
 

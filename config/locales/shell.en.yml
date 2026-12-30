@@ -28,3 +28,5 @@ en:
     inquire_about: "Inquire about “%{name}”"
     previous: "Previous"
     next: "Next"
+    photo_alt_dress: "%{name} wedding dress, photo %{n}"
+    photo_alt_accessory: "%{name} bridal accessory, photo %{n}"
