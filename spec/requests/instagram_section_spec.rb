@@ -156,7 +156,8 @@ RSpec.describe 'Home page Instagram section', type: :request do
       end
 
       it 'adds a tile with its alt in every locale, at the end' do
-        patch_tiles([first_tile, second_tile, { image_url: 'https://img.example.test/3.jpg', post_url: 'https://instagram.com/p/3', alt: 'Third' }], locale: 'ua')
+        # the existing tiles come back with their ua texts, as the admin sends them
+        patch_tiles([first_tile.merge(alt: 'Перше'), second_tile.merge(alt: 'Друге'), { image_url: 'https://img.example.test/3.jpg', post_url: 'https://instagram.com/p/3', alt: 'Third' }], locale: 'ua')
 
         tiles = Admin::InstagramSection.first.tiles
         expect(tiles.size).to eq(3)
