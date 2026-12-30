@@ -10,40 +10,40 @@ class Admin::ContactGroup
 
   def self.search(search, pagination, sorting)
     directions = { asc: 1, desc: -1 }
-    
+
     list_json = collection
     .aggregate([
-      { '$match' => {
-          '$or' => [
-            {"name" => {'$regex' => search}}
+      { "$match" => {
+          "$or" => [
+            { "name" => { "$regex" => search } }
           ]
         }
       },
-      { '$project' => {
-          :name => 1, 
-          :_slugs => 1,
-          :css_class => 1, 
-          :published => 1, 
-          :updated_at => 1,
-          :contacts_count => { '$size' => { '$ifNull' => ['$contacts', []] } }
+      { "$project" => {
+          name: 1,
+          _slugs: 1,
+          css_class: 1,
+          published: 1,
+          updated_at: 1,
+          contacts_count: { "$size" => { "$ifNull" => [ "$contacts", [] ] } }
         }
       },
-      { '$sort' => {
+      { "$sort" => {
           sorting[:field] => directions[sorting[:direction].to_sym]
         }
       },
       {
-        '$skip' => pagination[:skip]
+        "$skip" => pagination[:skip]
       },
       {
-        '$limit' => pagination[:take]
-      }])
+        "$limit" => pagination[:take]
+      } ])
 
-    list_json = list_json.map do |item_json| 
-      #item_json["name"] = item_json["name"][I18n.locale]
+    list_json = list_json.map do |item_json|
+      # item_json["name"] = item_json["name"][I18n.locale]
       self.new(item_json)
     end
 
-    [list_json, collection.count]
+    [ list_json, collection.count ]
   end
 end

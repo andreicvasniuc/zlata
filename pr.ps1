@@ -77,7 +77,9 @@ function Test-Check([string]$Name, [scriptblock]$Command) {
     return $true
   }
   Write-Host "==> $Name"
-  & $Command
+  # Out-Host: the command's output would otherwise become part of this function's return value, which is then
+  # always "true" and hides a failure.
+  & $Command | Out-Host
   if ($LASTEXITCODE -ne 0) { return $false }
   Save-Passed $Name
   return $true

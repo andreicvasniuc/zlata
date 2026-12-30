@@ -4,9 +4,9 @@ class SocialNetworking
   include Mongoid::Slug
   include SocialNetworkingConcern
 
-  scope :published, -> { where( published: true ) }
-  scope :latest, -> { order( created_at: :desc ) }
-  scope :base_info, -> { only( :name, :url, :css_class, :_slugs ) }
+  scope :published, -> { where(published: true) }
+  scope :latest, -> { order(created_at: :desc) }
+  scope :base_info, -> { only(:name, :url, :css_class, :_slugs) }
 
   def self.published_social_networkings
     self.published.latest.base_info

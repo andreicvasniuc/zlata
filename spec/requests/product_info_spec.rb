@@ -8,7 +8,7 @@ RSpec.describe 'Product page info texts', type: :request do
   # production.rb sets config.i18n.fallbacks = true, test.rb does not
   def with_i18n_fallbacks
     previous = I18n.fallbacks
-    I18n.fallbacks = I18n::Locale::Fallbacks.new(ua: [:en], ru: [:en], ro: [:en])
+    I18n.fallbacks = I18n::Locale::Fallbacks.new(ua: [ :en ], ru: [ :en ], ro: [ :en ])
     yield
   ensure
     I18n.fallbacks = previous
@@ -102,7 +102,7 @@ RSpec.describe 'Product page info texts', type: :request do
       expect(response).to have_http_status(:created)
       expect(json).to include('details_text' => 'Silk')
       product = collection.reload.products.find(oid(json))
-      expect(product.details_text_translations).to eq(locales.to_h { |l| [l, 'Silk'] })
+      expect(product.details_text_translations).to eq(locales.to_h { |l| [ l, 'Silk' ] })
     end
 
     it 'has no delivery text of its own: the param is ignored' do

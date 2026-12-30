@@ -1,4 +1,4 @@
-require 'active_support/concern'
+require "active_support/concern"
 
 # One photo of the Instagram section. Its position in the list is its order. The URLs are shared by all locales, the
 # alt text is kept per locale.

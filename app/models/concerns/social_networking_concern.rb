@@ -1,10 +1,10 @@
-require 'active_support/concern'
+require "active_support/concern"
 
 module SocialNetworkingConcern
   extend ActiveSupport::Concern
 
   included do
-    store_in collection: 'social_networkings'
+    store_in collection: "social_networkings"
 
     field :name, type: String, localize: true
     field :url, type: String
@@ -16,11 +16,10 @@ module SocialNetworkingConcern
 
     slug :name
 
-    def as_json(options={})
+    def as_json(options = {})
       attrs = super(options)
-      attrs["slug"] = self.slug;
+      attrs["slug"] = self.slug
       attrs
     end
-
   end
 end

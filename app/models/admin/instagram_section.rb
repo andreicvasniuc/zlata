@@ -2,7 +2,7 @@ class Admin::InstagramSection
   include Mongoid::Document
   include InstagramSectionConcern
 
-  embeds_many :tiles, class_name: 'Admin::InstagramSectionTile', inverse_of: :instagram_section
+  embeds_many :tiles, class_name: "Admin::InstagramSectionTile", inverse_of: :instagram_section
 
   # Replaces the tiles with `list`, an array of `{ id:, image_url:, post_url:, alt: }` in the wanted order.
   #
@@ -43,7 +43,7 @@ class Admin::InstagramSection
 
     # One atomic write of the whole array: it keeps the order, drops the missing tiles and saves the edited texts, which
     # assigning the relation does not when the same tiles come back in the same order.
-    self.class.collection.update_one({ _id: id }, { '$set' => { 'tiles' => ordered.map(&:as_document) } })
+    self.class.collection.update_one({ _id: id }, { "$set" => { "tiles" => ordered.map(&:as_document) } })
     reload
     true
   end

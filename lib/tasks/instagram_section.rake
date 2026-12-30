@@ -1,20 +1,20 @@
 namespace :instagram_section do
   # The default copy of the home page section. The English is from the design, review the ua/ru/ro copy with a native speaker.
   heading = {
-    'en' => 'Follow us on Instagram',
-    'ua' => 'Стежте за нами в Instagram',
-    'ru' => 'Следите за нами в Instagram',
-    'ro' => 'Urmăriți-ne pe Instagram'
+    "en" => "Follow us on Instagram",
+    "ua" => "Стежте за нами в Instagram",
+    "ru" => "Следите за нами в Instagram",
+    "ro" => "Urmăriți-ne pe Instagram"
   }.freeze
 
   link_label = {
-    'en' => 'Instagram',
-    'ua' => 'Instagram',
-    'ru' => 'Instagram',
-    'ro' => 'Instagram'
+    "en" => "Instagram",
+    "ua" => "Instagram",
+    "ru" => "Instagram",
+    "ro" => "Instagram"
   }.freeze
 
-  desc 'Fill the default Instagram section for the locales that are still empty (never overwrites admin edits, adds no photos)'
+  desc "Fill the default Instagram section for the locales that are still empty (never overwrites admin edits, adds no photos)"
   task seed: :environment do
     section = Admin::InstagramSection.first_or_create
 

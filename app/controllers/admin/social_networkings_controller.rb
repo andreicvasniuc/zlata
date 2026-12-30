@@ -1,5 +1,5 @@
 class Admin::SocialNetworkingsController < SecuredController
-  before_action :set_social_networking, only: [:show, :update, :destroy]
+  before_action :set_social_networking, only: [ :show, :update, :destroy ]
 
   # POST /admin/social_networkings/search
   # POST /admin/social_networkings/search.json
@@ -44,7 +44,7 @@ class Admin::SocialNetworkingsController < SecuredController
 
     render json: @social_networking, status: :ok
   end
-  
+
   private
 
     def set_social_networking

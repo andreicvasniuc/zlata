@@ -15,7 +15,7 @@ require 'json'
 require 'net/http'
 require 'uri'
 
-LOCALES = [nil, 'en', 'ua', 'ru', 'ro'].freeze
+LOCALES = [ nil, 'en', 'ua', 'ru', 'ro' ].freeze
 SEARCH_BODY = {
   search: '', pagination: { skip: 0, take: 1000 }, sorting: { field: 'updated_at', direction: 'desc' }
 }.freeze
@@ -73,7 +73,7 @@ class Recorder
     end
     response = Net::HTTP.start(@uri.host, @uri.port, use_ssl: @uri.scheme == 'https', read_timeout: 60) { |http| http.request(request) }
     write(verb, path, response) if save
-    [response.code.to_i, response.body.to_s]
+    [ response.code.to_i, response.body.to_s ]
   end
 
   def write(verb, path, response)
@@ -99,7 +99,7 @@ class Recorder
 
   def sort(value)
     case value
-    when Hash then value.sort.to_h { |k, v| [k, sort(v)] }
+    when Hash then value.sort.to_h { |k, v| [ k, sort(v) ] }
     when Array then value.map { |v| sort(v) }
     else value
     end

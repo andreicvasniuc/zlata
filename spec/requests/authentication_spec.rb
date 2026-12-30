@@ -66,10 +66,10 @@ RSpec.describe 'Authentication', type: :request do
 
     it 'protect every admin route' do
       [
-        [:get, '/admin/collections/list'], [:post, '/admin/collections/search'], [:post, '/admin/collections'],
-        [:get, '/admin/sizes/list'], [:get, '/admin/colors/list'], [:post, '/admin/social_networkings/search'],
-        [:get, '/admin/contact_groups/list'], [:get, '/admin/sliders/list'],
-        [:post, '/admin/data/export'], [:post, '/admin/data/import']
+        [ :get, '/admin/collections/list' ], [ :post, '/admin/collections/search' ], [ :post, '/admin/collections' ],
+        [ :get, '/admin/sizes/list' ], [ :get, '/admin/colors/list' ], [ :post, '/admin/social_networkings/search' ],
+        [ :get, '/admin/contact_groups/list' ], [ :get, '/admin/sliders/list' ],
+        [ :post, '/admin/data/export' ], [ :post, '/admin/data/import' ]
       ].each do |verb, route|
         send(verb, route, as: :json)
         expect(response).to have_http_status(:unauthorized), "#{verb.upcase} #{route} returned #{response.status}"

@@ -1,4 +1,4 @@
-require 'active_support/concern'
+require "active_support/concern"
 
 module ImageConcern
   extend ActiveSupport::Concern
@@ -10,6 +10,6 @@ module ImageConcern
 
     index is_cover: 1
 
-    default_scope -> { order(:_id => :asc) }
+    default_scope -> { order(_id: :asc) }
   end
 end

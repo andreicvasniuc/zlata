@@ -2,7 +2,7 @@ class Admin::StepsSection
   include Mongoid::Document
   include StepsSectionConcern
 
-  embeds_many :steps, class_name: 'Admin::StepsSectionStep', inverse_of: :steps_section
+  embeds_many :steps, class_name: "Admin::StepsSectionStep", inverse_of: :steps_section
 
   # Replaces the steps with `list`, an array of `{ id:, title:, text: }` in the wanted order.
   #
@@ -33,7 +33,7 @@ class Admin::StepsSection
 
     # One atomic write of the whole array: it keeps the order, drops the missing steps and saves the edited texts, which
     # assigning the relation does not when the same steps come back in the same order.
-    self.class.collection.update_one({ _id: id }, { '$set' => { 'steps' => ordered.map(&:as_document) } })
+    self.class.collection.update_one({ _id: id }, { "$set" => { "steps" => ordered.map(&:as_document) } })
     reload
   end
 end
