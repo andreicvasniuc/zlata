@@ -5,7 +5,8 @@ class HomeController < ApplicationController
     @app_base = "/"
     @ga_measurement_id = ga_measurement_id
     @meta = PageMeta.new(request.path, base_url: SiteUrl.base(request.base_url)).call
-    render :index, status: @meta.status
+    # The records are read in the locale of the page, so the view renders inside it too.
+    I18n.with_locale(@meta.locale) { render :index, status: @meta.status }
   end
 
   # The admin SPA shell.

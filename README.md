@@ -72,6 +72,8 @@ The specs also cover the HTML shells (meta tags, hreflang, 404 for unknown colle
 
 How it reaches the browser: `pnpm build` writes `public/build/` (hashed files plus `.vite/manifest.json`). `HomeController` renders the HTML shell and the `vite_tags` helper reads the manifest to add the script, CSS and preload tags. Rails also puts the per-page title, description, Open Graph tags, canonical URL and hreflang links into the public shell, and answers 404 for unknown or unpublished collections and products.
 
+The shell also carries the page itself inside `#app > #server-content` (`app/views/home/content/`): header, breadcrumbs, H1, photos, price, descriptions and links for the home, collection list, collection, product and contacts pages, so search engines see the content without running JavaScript. The app mounts next to it, hidden, and replaces it once its pages have loaded their data (`client/src/app/handover.ts`). The wording comes from `config/locales/shell.*.yml`, which must match `client/src/shared/locales/app/*.json` (a spec checks it); the markup and class names follow the Vue components, so keep them in step when you change a component's layout. The pages' styles are linked in the shell (`vite_tags ... views:`), so the content is styled before the app loads.
+
 ### Develop
 
 ```powershell
@@ -200,9 +202,9 @@ The same specs also run against the old app: `docker compose --profile baseline 
 
 ```
 app/controllers/    public API (collections, products, ...), admin/ (secured), user_token, home (SPA shells), sitemaps
-app/helpers/        vite_helper.rb (`vite_tags`: reads the Vite manifest)
+app/helpers/        vite_helper.rb (`vite_tags`: reads the Vite manifest), page_content_helper.rb (server-rendered page content)
 app/models/         Mongoid models; admin/ models add locale handling for the admin API
-app/services/       AuthToken (JWT), PageMeta (meta tags and status per public URL)
+app/services/       AuthToken (JWT), PageMeta (meta tags, status and the records for the page content per public URL), PriceLabel
 lib/                DataProcessor (admin data export/import), LocaleLooper
 client/             Vue 3 source: src/app (public site), src/admin, src/shared; e2e/ (Playwright)
 public/build/       committed Vite build output (do not edit by hand)

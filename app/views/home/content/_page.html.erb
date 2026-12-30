@@ -1,0 +1,93 @@
+<%# The frame of every page: skip link, header, the heading band with the breadcrumb, the content (yield) and the footer.
+    Markup and class names follow the app's components (AppHeader, PageLayout, AppFooter), so the page does not jump when
+    the app takes over. Locals: section (the menu item to mark: :home, :collections, :accessories, :contacts), heading,
+    breadcrumb ([[name, path or nil]]), compact, bare. %>
+<% section = local_assigns[:section] %>
+<% heading = local_assigns[:heading] %>
+<% breadcrumb = local_assigns[:breadcrumb] %>
+<% compact = local_assigns[:compact] %>
+<% bare = local_assigns[:bare] %>
+<% menu = [ [ :home, shell_t(:home), "/" ], [ :collections, shell_t(:collections), "/collections" ],
+            [ :accessories, shell_t(:accessories), "/accessories" ], [ :contacts, shell_t(:contacts), "/contacts" ] ] %>
+<a href="#main" class="skip-link"><%= shell_t(:skip_to_content) %></a>
+
+<header class="site-header">
+  <div class="site-header-bar">
+    <div class="site-header-mobile"></div>
+
+    <a href="<%= shell_path %>" class="site-logo">
+      <%= tag.img src: vite_asset("src/app/assets/logo-black.png"), alt: shell_t(:long_site_name), width: 64, height: 64 %>
+    </a>
+
+    <div class="site-header-desktop site-header-nav">
+      <nav class="main-menu" aria-label="<%= shell_t(:main_menu) %>">
+        <ul>
+          <% menu.each do |key, name, path| %>
+            <li class="<%= 'active' if key == section %>">
+              <%= link_to name, shell_path(path), "aria-current": (key == section ? "page" : nil) %>
+            </li>
+          <% end %>
+        </ul>
+      </nav>
+    </div>
+    <div class="site-header-desktop site-header-actions">
+      <ul class="language-selector" aria-label="<%= shell_t(:language) %>">
+        <% language_links.each do |language| %>
+          <li>
+            <%= link_to language[:code], language[:url], hreflang: language[:hreflang], title: language[:title],
+                        "aria-label": language[:title], "data-locale": language[:locale],
+                        "aria-current": (language[:current] ? "true" : nil), class: ("active" if language[:current]) %>
+          </li>
+        <% end %>
+      </ul>
+      <%= link_to shell_t(:book_fitting), shell_path("/contacts"), class: "btn btn-outline book-fitting" %>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <% unless bare %>
+    <div class="<%= compact ? 'page-band compact' : 'page-band' %>">
+      <div class="site-container">
+        <div class="page-band-row">
+          <% if breadcrumb %>
+            <nav aria-label="<%= shell_t(:breadcrumb) %>">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><%= link_to shell_t(:home), shell_path, title: shell_t(:home) %></li>
+                <% breadcrumb.each do |name, path| %>
+                  <li class="<%= path ? 'breadcrumb-item' : 'breadcrumb-item active' %>">
+                    <% if path %>
+                      <%= link_to name, shell_path(path), title: name %>
+                    <% else %>
+                      <span aria-current="page"><%= name %></span>
+                    <% end %>
+                  </li>
+                <% end %>
+              </ol>
+            </nav>
+          <% end %>
+          <%= local_assigns[:aside] %>
+        </div>
+        <% if heading && !compact %>
+          <h1><%= heading %></h1>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="<%= 'page-content' unless bare || compact %>">
+    <div class="<%= 'site-container' unless bare %>">
+      <%= yield %>
+    </div>
+  </div>
+</main>
+
+<footer id="fh5co-footer">
+  <div class="site-container footer-inner">
+    <p class="footer-brand"><%= shell_t(:long_site_name) %></p>
+    <ul class="footer-legal">
+      <li><%= link_to shell_t(:privacy_policy), shell_path("/privacy") %></li>
+    </ul>
+    <p class="footer-copy">&copy; <%= Time.current.year %> Zlata</p>
+  </div>
+</footer>

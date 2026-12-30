@@ -21,6 +21,31 @@ RSpec.describe ViteHelper, type: :helper do
     it 'fails loudly for an unknown entry' do
       expect { helper.vite_tags('nope') }.to raise_error(ViteHelper::MissingEntry, /nope/)
     end
+
+    it 'adds the styles and preloads of the chunks a page needs at once, after the entry stylesheet' do
+      plain = helper.vite_tags('app').scan(%r{<link rel="stylesheet" href="([^"]+)"}).flatten
+      html = helper.vite_tags('app', views: [ 'src/app/layouts/AppLayout.vue', 'src/app/views/ProductView.vue' ])
+      hrefs = html.scan(%r{<link rel="stylesheet" href="([^"]+)"}).flatten
+
+      expect(hrefs.first(plain.length)).to eq(plain)
+      expect(hrefs).to include(match(%r{/ProductView-[^"]+\.css\z}), match(%r{/AppLayout-[^"]+\.css\z}))
+      expect(html).to match(%r{<link rel="modulepreload" href="/build/assets/ProductView-[^"]+\.js"})
+      expect(html.scan('<script src=').length).to eq(1)
+    end
+
+    it 'fails loudly for an unknown chunk' do
+      expect { helper.vite_tags('app', views: [ 'src/app/views/Nope.vue' ]) }.to raise_error(ViteHelper::MissingEntry, /Nope/)
+    end
+  end
+
+  describe '#vite_asset' do
+    it 'gives the URL of an imported file' do
+      expect(helper.vite_asset('src/app/assets/logo-black.png')).to match(%r{\A/build/assets/logo-black-[^/]+\.png\z})
+    end
+
+    it 'fails loudly for an unknown file' do
+      expect { helper.vite_asset('src/nope.png') }.to raise_error(ViteHelper::MissingEntry, /nope/)
+    end
   end
 
   # Guards against committing source changes without the matching `pnpm build` output.

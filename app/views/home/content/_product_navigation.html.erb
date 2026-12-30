@@ -1,0 +1,16 @@
+<%# Previous / next product of the collection and the position (ProductNavigation); the arrows are drawn by the app. %>
+<% previous_product = position > 0 ? products[position - 1] : nil %>
+<% next_product = products[position + 1] %>
+<div class="navigation">
+  <% if previous_product %>
+    <%= link_to shell_path("/#{collection.slug}/#{previous_product.slug}"), "aria-label": shell_t(:previous), class: "arrow arrow-left" do %>
+      <span class="neighbour"><%= previous_product.name %></span>
+    <% end %>
+  <% end %>
+  <span class="position"><%= position + 1 %> / <%= products.length %></span>
+  <% if next_product %>
+    <%= link_to shell_path("/#{collection.slug}/#{next_product.slug}"), "aria-label": shell_t(:next), class: "arrow arrow-right" do %>
+      <span class="neighbour"><%= next_product.name %></span>
+    <% end %>
+  <% end %>
+</div>

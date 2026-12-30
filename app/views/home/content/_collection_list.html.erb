@@ -1,0 +1,8 @@
+<%# /collections and /accessories: the collections as cards. %>
+<% accessories = content[:accessories] %>
+<% title = shell_t(accessories ? :all_accessories : :all_collections) %>
+<% items = content[:collections].map { |collection| { name: collection.name, path: "/#{collection.slug}", image: collection.image&.url } } %>
+<%= render layout: "home/content/page",
+           locals: { section: (accessories ? :accessories : :collections), heading: title, breadcrumb: [ [ title, nil ] ] } do %>
+  <%= render "home/content/item_grid", items: items %>
+<% end %>

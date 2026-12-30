@@ -7,6 +7,7 @@ import { createAppI18n } from '@shared/i18n'
 import { resolveLocale } from '@shared/i18n/locale'
 import App from './App.vue'
 import { initAnalytics } from './analytics'
+import { mountOverServerContent } from './handover'
 import { setLocaleKey } from './locale'
 import { createAppRouter } from './router'
 import { useWishlist, WISHLIST_KEY } from './stores/wishlist'
@@ -31,7 +32,7 @@ async function bootstrap() {
   await router.isReady()
   // the URL locale wins, then the saved preference, then the default
   await setLocale(resolveLocale(router.currentRoute.value.params.locale as string | undefined))
-  app.mount('#app')
+  mountOverServerContent((target) => app.mount(target), document.getElementById('app') as HTMLElement)
 }
 
 void bootstrap()

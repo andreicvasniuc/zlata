@@ -1,0 +1,13 @@
+<%# A collection: its published products as cards. %>
+<% collection = content[:collection] %>
+<% accessories = collection.has_accessories %>
+<% section = accessories ? :accessories : :collections %>
+<% items = collection.products.select(&:published).map do |product|
+     { name: product.name, path: "/#{collection.slug}/#{product.slug}", image: cover_url(product.images), price: shell_price(product) }
+   end %>
+<%= render layout: "home/content/page",
+           locals: { section: section, heading: collection.name,
+                     breadcrumb: [ [ shell_t(accessories ? :all_accessories : :all_collections), (accessories ? "/accessories" : "/collections") ],
+                                   [ collection.name, nil ] ] } do %>
+  <%= render "home/content/item_grid", items: items %>
+<% end %>
