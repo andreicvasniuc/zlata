@@ -20,6 +20,8 @@ export const testRoutes = buildRoutes({
   home: stub,
   collectionList: stub,
   contacts: stub,
+  privacy: stub,
+  saved: stub,
   collection: stub,
   product: stub,
 })

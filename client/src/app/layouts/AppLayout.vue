@@ -3,6 +3,7 @@ import { watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { currentLocale } from '@shared/api'
 import ToastHost from '../components/ToastHost.vue'
+import CookieBanner from '../components/CookieBanner.vue'
 import { useSetLocale, useUrlLocale } from '../locale'
 import { useLayout } from '../stores/layout'
 
@@ -34,4 +35,5 @@ watchEffect(() => document.body.classList.toggle('menu-open', layout.isMobileMen
   <!-- pages remount when the path or the language changes, so every request is made in the right locale -->
   <RouterView :key="`${currentLocale}${route.path}`" />
   <ToastHost />
+  <CookieBanner />
 </template>

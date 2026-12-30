@@ -1,0 +1,45 @@
+<%# The home page: the slider and the top dresses. The sections that come from the admin's other texts load in the app. %>
+<% slides = content[:slider] ? content[:slider].slides.reject { |slide| slide.published == false } : [] %>
+<% products = content[:products].map do |product|
+     { name: product.name, path: "/#{product.product_collection.slug}/#{product.slug}", image: cover_url(product.images) }
+   end %>
+<%= render layout: "home/content/page", locals: { section: :home, bare: true } do %>
+  <h1 class="sr-only"><%= shell_t(:long_site_name) %></h1>
+
+  <section class="slider site-container">
+    <% if slides.any? %>
+      <div class="slide-carousel">
+        <div class="embla">
+          <div class="embla__container">
+            <% slides.each_with_index do |slide, index| %>
+              <div class="embla__slide item">
+                <div class="text-overlay">
+                  <h2><%= slide.title %></h2>
+                  <% if slide.link_url.present? %>
+                    <div class="slide-link">
+                      <%= link_to slide.link_text, (slide.link_url.start_with?("/") ? shell_path(slide.link_url) : slide.link_url), title: slide.link_text %>
+                    </div>
+                  <% end %>
+                </div>
+                <%= tag.img src: slide.image&.url, alt: slide.title.to_s, loading: (index.zero? ? "eager" : "lazy"),
+                            fetchpriority: (index.zero? ? "high" : nil) %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="top-products site-container" aria-labelledby="top-products-heading">
+    <div class="top-products-head">
+      <div>
+        <p class="eyebrow"><%= shell_t(:curated_selection) %></p>
+        <h2 id="top-products-heading" class="fh5co-heading"><%= shell_t(:top_dresses) %></h2>
+      </div>
+      <%= link_to "#{shell_t(:view_all_collections)} →", shell_path("/collections"), class: "text-link" %>
+    </div>
+
+    <%= render "home/content/item_grid", items: products, wide: true %>
+  </section>
+<% end %>

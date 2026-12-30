@@ -5,6 +5,7 @@ import { useLocalePath } from '../locale'
 import LanguageSelector from './LanguageSelector.vue'
 import MainMenu from './MainMenu.vue'
 import MobileMenu from './MobileMenu.vue'
+import WishlistLink from './WishlistLink.vue'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -28,9 +29,14 @@ const localePath = useLocalePath()
       </div>
       <div class="site-header-desktop site-header-actions">
         <LanguageSelector />
+        <WishlistLink />
         <RouterLink :to="localePath('/contacts')" class="btn btn-outline book-fitting">{{
           t('BOOK_FITTING')
         }}</RouterLink>
+      </div>
+      <!-- the narrow bar has no actions, but the saved list stays one tap away -->
+      <div class="site-header-saved">
+        <WishlistLink />
       </div>
     </div>
   </header>
@@ -70,8 +76,16 @@ const localePath = useLocalePath()
 .site-header-desktop {
   display: none;
 }
+.site-header-saved {
+  display: flex;
+  justify-content: flex-end;
+  margin-right: -12px;
+}
 
 @media (min-width: 992px) {
+  .site-header-saved {
+    display: none;
+  }
   .site-header-bar {
     grid-template-columns: auto 1fr auto;
     gap: 32px;

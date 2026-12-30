@@ -15,7 +15,7 @@ RSpec.describe 'Admin data export/import and the contact form', type: :request d
 
       expect(response).to have_http_status(:ok)
       data = json['data']
-      expect(data.keys).to contain_exactly('collections', 'colors', 'contactGroups', 'sizes', 'sliders', 'socialNetworkings')
+      expect(data.keys).to contain_exactly('collections', 'colors', 'contactGroups', 'stepsSection', 'instagramSection', 'productInfo', 'savedPage', 'sizes', 'sliders', 'socialNetworkings')
       expect(data['collections'].first['_id']).to match('$oid' => /\A\h{24}\z/)
       expect(data['collections'].first['products'].first['name']).to eq('Rose')
       expect(data['contactGroups'].first['contacts'].first['name']).to eq('Anna')
@@ -73,7 +73,7 @@ RSpec.describe 'Admin data export/import and the contact form', type: :request d
       create_collection('Spring')
       headers = auth_headers
       api_post '/admin/data/export', {}, headers: headers
-      stub_import_file('ua', { data: { collections: [json['data']['collections'].first.merge('name' => 'Spring UA')] } })
+      stub_import_file('ua', { data: { collections: [ json['data']['collections'].first.merge('name' => 'Spring UA') ] } })
 
       api_post '/ua/admin/data/import', {}, headers: headers
 
@@ -114,7 +114,7 @@ RSpec.describe 'Admin data export/import and the contact form', type: :request d
       expect(json['contact']).to eq(contact.stringify_keys)
       expect(ActionMailer::Base.deliveries.size).to eq(1)
       mail = ActionMailer::Base.deliveries.last
-      expect(mail.to).to eq(['office@example.test'])
+      expect(mail.to).to eq([ 'office@example.test' ])
       expect(mail.subject).to include('anna@example.test')
       body = mail.body.to_s
       expect(body).to include('Anna', 'anna@example.test', '+380 00 000 00 00')

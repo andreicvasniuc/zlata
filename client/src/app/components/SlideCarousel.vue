@@ -59,7 +59,12 @@ const hrefFor = (url?: string) => (url?.startsWith('/') ? localePath(url) : url)
               <a v-else :href="slide.link_url" :title="slide.link_text">{{ slide.link_text }}</a>
             </div>
           </div>
-          <img :src="slide.image?.url" alt="" :loading="index === 0 ? 'eager' : 'lazy'" />
+          <img
+            :src="slide.image?.url"
+            :alt="slide.title ?? ''"
+            :loading="index === 0 ? 'eager' : 'lazy'"
+            :fetchpriority="index === 0 ? 'high' : undefined"
+          />
         </div>
       </div>
     </div>

@@ -11,8 +11,8 @@ class Product
 
   def self.top_list
     criteria = published_collection.where("products.is_top" => true)
-    list = get_products(criteria).select{ |product| product.published && product.is_top }
-    list = list.sort_by{ |product| [product.updated_at, product.created_at] }.reverse
+    list = get_products(criteria).select { |product| product.published && product.is_top }
+    list = list.sort_by { |product| [ product.updated_at, product.created_at ] }.reverse
     list
   end
 

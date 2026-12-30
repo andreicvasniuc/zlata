@@ -45,6 +45,9 @@ const colors = ref<Color[]>([])
 const form = reactive({
   name: '',
   description: '',
+  details_text: '',
+  seo_title: '',
+  seo_description: '',
   published: false,
   is_top: false,
   size_ids: [] as string[],
@@ -70,6 +73,9 @@ function reset() {
   tab.value = props.startTab ?? 'basic'
   form.name = product?.name ?? ''
   form.description = product?.description ?? ''
+  form.details_text = product?.details_text ?? ''
+  form.seo_title = product?.seo_title ?? ''
+  form.seo_description = product?.seo_description ?? ''
   form.published = !!product?.published
   form.is_top = !!product?.is_top
   form.size_ids = [...(product?.size_ids ?? [])]
@@ -164,6 +170,27 @@ const removeImage = (image: ImageFile) =>
           rows="4"
           class="w-full"
           :placeholder="t('ENTER_DESCRIPTION')"
+        />
+      </FormRow>
+      <FormRow :label="t('DETAILS_FABRIC')" for="product-details-text">
+        <Textarea
+          id="product-details-text"
+          v-model="form.details_text"
+          rows="3"
+          class="w-full"
+          :placeholder="t('ENTER_DETAILS_TEXT')"
+        />
+      </FormRow>
+      <FormRow :label="t('SEO_TITLE')" for="product-seo-title">
+        <InputText id="product-seo-title" v-model="form.seo_title" class="w-full" :placeholder="t('ENTER_SEO_TITLE')" />
+      </FormRow>
+      <FormRow :label="t('SEO_DESCRIPTION')" for="product-seo-description">
+        <Textarea
+          id="product-seo-description"
+          v-model="form.seo_description"
+          rows="3"
+          class="w-full"
+          :placeholder="t('ENTER_SEO_DESCRIPTION')"
         />
       </FormRow>
       <FormRow :label="t('SIZE')" for="product-sizes">

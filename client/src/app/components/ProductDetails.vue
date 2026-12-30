@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { Color, ImageFile, Product, Size } from '@shared/types'
+import type { Color, ImageFile, Product, ProductInfo, Size } from '@shared/types'
 import { usePriceLabel } from '../composables/usePriceLabel'
 import { useLocalePath } from '../locale'
 import ExtraField from './ExtraField.vue'
+import ProductActions from './ProductActions.vue'
 import ProductAskButtons from './ProductAskButtons.vue'
 import ProductGallery from './ProductGallery.vue'
+import ProductInfoSections from './ProductInfoSections.vue'
 
 export interface ProductWithExtras extends Omit<Product, 'images'> {
   images: ImageFile[]
@@ -14,7 +16,15 @@ export interface ProductWithExtras extends Omit<Product, 'images'> {
   sizes: Size[]
 }
 
-const props = defineProps<{ product: ProductWithExtras; collectionName?: string }>()
+const props = defineProps<{
+  product: ProductWithExtras
+  collectionName?: string
+  collectionSlug?: string
+  // an accessory, not a dress: only changes how the photos are described
+  accessory?: boolean
+  // the site-wide texts of the info sections, for the products that have none of their own
+  infoDefaults?: ProductInfo
+}>()
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -27,7 +37,7 @@ const inquiryTo = computed(() => ({ path: localePath('/contacts'), query: { prod
 
 <template>
   <article class="item-details">
-    <ProductGallery :images="product.images" :alt="product.name" />
+    <ProductGallery :images="product.images" :name="product.name" :accessory="accessory" />
 
     <div class="info">
       <p v-if="collectionName" class="eyebrow">{{ collectionName }}</p>
@@ -45,6 +55,14 @@ const inquiryTo = computed(() => ({ path: localePath('/contacts'), query: { prod
         {{ t('INQUIRE_ABOUT', { name: product.name }) }}
       </RouterLink>
       <ProductAskButtons />
+      <ProductActions
+        v-if="collectionSlug"
+        :id="product.id"
+        :slug="product.slug"
+        :collection-slug="collectionSlug"
+        :name="product.name"
+      />
+      <ProductInfoSections :texts="product" :defaults="infoDefaults" />
     </div>
   </article>
 </template>

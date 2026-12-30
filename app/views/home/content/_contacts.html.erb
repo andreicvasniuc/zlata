@@ -1,0 +1,21 @@
+<%# The contact page: the contact groups. The form is the app's. %>
+<% title = shell_t(:contacts) %>
+<%= render layout: "home/content/page",
+           locals: { section: :contacts, heading: title, breadcrumb: [ [ title, nil ] ] } do %>
+  <div class="contacts-layout">
+    <div class="contacts-info">
+      <p class="eyebrow"><%= shell_t(:contact_eyebrow) %></p>
+      <p class="contacts-intro"><%= shell_t(:contact_intro) %></p>
+      <ul class="contact-cards">
+        <% content[:groups].each do |group| %>
+          <li class="contact-card">
+            <h2 class="contact-card-title"><%= group.name %></h2>
+            <% group.contacts.each do |contact| %>
+              <p class="contact-card-row"><span class="contact-card-value"><%= contact.name %></span></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+<% end %>

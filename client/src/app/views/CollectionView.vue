@@ -7,7 +7,8 @@ import ItemGrid, { type GridItem } from '../components/ItemGrid.vue'
 import NotFoundContent from '../components/NotFoundContent.vue'
 import PageLayout from '../components/PageLayout.vue'
 import { NotFoundError, useLoader } from '../composables/useLoader'
-import { usePageTitle } from '../composables/usePageTitle'
+import { useDocumentTitle } from '../composables/usePageTitle'
+import { useSeoTitles } from '../composables/useSeoTitles'
 import { useActiveSection } from '../composables/useActiveSection'
 import { usePriceLabel } from '../composables/usePriceLabel'
 
@@ -26,7 +27,10 @@ const collection = computed(() => data.value)
 const missing = computed(() => notFound.value || failed.value || (!loading.value && !collection.value))
 
 const title = computed(() => (missing.value ? t('NOT_FOUND') : collection.value?.name))
-usePageTitle(title)
+const seoTitles = useSeoTitles()
+useDocumentTitle(() =>
+  missing.value ? seoTitles.notFound() : collection.value ? seoTitles.collection(collection.value) : undefined,
+)
 useActiveSection(() =>
   collection.value ? (collection.value.has_accessories ? 'accessories' : 'collections') : undefined,
 )
@@ -40,6 +44,7 @@ const items = computed<GridItem[]>(() =>
       url: `/${collection.value?.slug}/${product.slug}`,
       image: product.cover_image?.url,
       price: priceLabel(product),
+      save: { id: product.id, collection: collection.value?.slug ?? '', slug: product.slug },
     })),
 )
 
@@ -57,7 +62,12 @@ const breadcrumb = computed(() => {
 </script>
 
 <template>
-  <PageLayout :heading="title" :breadcrumb="breadcrumb" :loading="loading">
+  <PageLayout
+    :heading="title"
+    :breadcrumb="breadcrumb"
+    :lead="missing ? undefined : collection?.description"
+    :loading="loading"
+  >
     <NotFoundContent v-if="missing" />
     <ItemGrid v-else :items="items" />
   </PageLayout>

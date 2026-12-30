@@ -1,0 +1,21 @@
+<%# The grid of collection or product cards (ItemGrid). Locals: items ([{ name:, path:, image:, price: }]), wide. %>
+<div id="portfolio">
+  <ul class="<%= local_assigns[:wide] ? 'portfolio-group wide' : 'portfolio-group' %>">
+    <% items.each do |item| %>
+      <li class="portfolio-item">
+        <%= link_to shell_path(item[:path]) do %>
+          <figure>
+            <div class="item-photo"><%= tag.img alt: item[:name], src: item[:image], width: 600, height: 800, loading: "lazy" %></div>
+            <figcaption>
+              <h3><%= item[:name] %></h3>
+              <% if item[:price] %><p class="price"><%= item[:price] %></p><% end %>
+            </figcaption>
+          </figure>
+        <% end %>
+      </li>
+    <% end %>
+    <% if items.empty? %>
+      <li class="portfolio-empty"><%= shell_t(:no_records_found) %></li>
+    <% end %>
+  </ul>
+</div>

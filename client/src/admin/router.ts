@@ -30,6 +30,14 @@ export function createAdminRouter() {
             () => import('./views/CollectionProductsView.vue'),
           ),
           { path: 'products', name: 'products', component: () => import('./views/ProductsView.vue') },
+          { path: 'product-info', name: 'product_info', component: () => import('./views/ProductInfoView.vue') },
+          { path: 'saved-page', name: 'saved_page', component: () => import('./views/SavedPageView.vue') },
+          { path: 'steps-section', name: 'steps_section', component: () => import('./views/StepsSectionView.vue') },
+          {
+            path: 'instagram-section',
+            name: 'instagram_section',
+            component: () => import('./views/InstagramSectionView.vue'),
+          },
           ...listRoutes('social_networkings', 'social-networkings', () => import('./views/SocialNetworkingsView.vue')),
           ...listRoutes('contact_groups', 'contact-groups', () => import('./views/ContactGroupsView.vue')),
           ...listRoutes(

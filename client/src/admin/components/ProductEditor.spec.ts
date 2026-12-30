@@ -185,6 +185,9 @@ describe('ProductEditor form', () => {
     expect(productsApi.update).toHaveBeenCalledWith('queen', 'elayza', {
       name: 'Elayza 2',
       description: 'Lace',
+      details_text: '',
+      seo_title: '',
+      seo_description: '',
       published: true,
       is_top: false,
       size_ids: ['s1'],
@@ -192,6 +195,55 @@ describe('ProductEditor form', () => {
       price: null,
       currency: null,
     })
+  })
+
+  it('shows the details text of the product and sends the changed one', async () => {
+    vi.mocked(productsApi.update).mockResolvedValue(product([]))
+    mountEditor({ ...product([]), details_text: 'Silk' }, 'basic')
+    await flush()
+
+    const field = document.getElementById('product-details-text') as HTMLTextAreaElement
+    expect(field.value).toBe('Silk')
+    // delivery & payment is the same for every product: it is edited on the Product page texts page
+    expect(document.getElementById('product-delivery-text')).toBeNull()
+
+    setValue(field, 'Silk and lace')
+    await flush()
+    byTestId('editor-save')!.click()
+    await flush()
+
+    expect(productsApi.update).toHaveBeenCalledWith(
+      'queen',
+      'elayza',
+      expect.objectContaining({ details_text: 'Silk and lace' }),
+    )
+  })
+
+  it('shows and sends the title and description for search results', async () => {
+    vi.mocked(productsApi.update).mockResolvedValue(product([]))
+    mountEditor({ ...product([]), seo_title: 'Buy Elayza', seo_description: null }, 'basic')
+    await flush()
+
+    expect((document.getElementById('product-seo-title') as HTMLInputElement).value).toBe('Buy Elayza')
+    expect((document.getElementById('product-seo-description') as HTMLTextAreaElement).value).toBe('')
+
+    setValue(document.getElementById('product-seo-description'), 'A lace dress')
+    await flush()
+    byTestId('editor-save')!.click()
+    await flush()
+
+    expect(productsApi.update).toHaveBeenCalledWith(
+      'queen',
+      'elayza',
+      expect.objectContaining({ seo_title: 'Buy Elayza', seo_description: 'A lace dress' }),
+    )
+  })
+
+  it('shows an empty details text when the product has none', async () => {
+    mountEditor({ ...product([]), details_text: null }, 'basic')
+    await flush()
+
+    expect((document.getElementById('product-details-text') as HTMLTextAreaElement).value).toBe('')
   })
 
   it('keeps the price and currency of a priced product', async () => {
@@ -258,6 +310,9 @@ describe('ProductEditor form', () => {
     expect(productsApi.create).toHaveBeenCalledWith('queen', {
       name: 'Elayza',
       description: '',
+      details_text: '',
+      seo_title: '',
+      seo_description: '',
       published: false,
       is_top: false,
       size_ids: [],

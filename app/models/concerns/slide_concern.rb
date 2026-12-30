@@ -1,4 +1,4 @@
-require 'active_support/concern'
+require "active_support/concern"
 
 module SlideConcern
   extend ActiveSupport::Concern
@@ -11,14 +11,14 @@ module SlideConcern
 
     slug :title
 
-    default_scope -> { order(:updated_at => :desc) }
+    default_scope -> { order(updated_at: :desc) }
 
-    def as_json(options={})
+    def as_json(options = {})
       attrs = super(options)
 
-      attrs["slug"] = self.slug;
-      attrs["slider_slug"] = self.slider && self.slider.slug;
-      
+      attrs["slug"] = self.slug
+      attrs["slider_slug"] = self.slider && self.slider.slug
+
       attrs
     end
   end

@@ -1,6 +1,6 @@
 class Admin::ContactsController < SecuredController
   before_action :set_contact_group
-  before_action :set_contact, only: [:show, :update, :destroy]
+  before_action :set_contact, only: [ :show, :update, :destroy ]
 
   # GET /admin/contact_groups/:contact_group_id/contacts/1
   # GET /admin/contact_groups/:contact_group_id/contacts/1.json
@@ -37,7 +37,7 @@ class Admin::ContactsController < SecuredController
 
     render json: @contact, status: :ok
   end
-  
+
   private
 
     def set_contact_group

@@ -12,46 +12,46 @@ class Admin::Slider
 
   def self.search(search, pagination, sorting)
     directions = { asc: 1, desc: -1 }
-    
+
     list_json = collection
     .aggregate([
-      { '$match' => {
-          '$or' => [
-            {"name.#{I18n.locale}" => {'$regex' => search}}
+      { "$match" => {
+          "$or" => [
+            { "name.#{I18n.locale}" => { "$regex" => search } }
           ]
         }
       },
-      { '$project' => {
-          "name.#{I18n.locale}" => 1, 
+      { "$project" => {
+          "name.#{I18n.locale}" => 1,
           :_slugs => 1,
-          :autoplay => 1, 
-          :published => 1, 
+          :autoplay => 1,
+          :published => 1,
           :updated_at => 1,
-          :slides_count => { '$size' => { '$ifNull' => ['$slides', []] } }
+          :slides_count => { "$size" => { "$ifNull" => [ "$slides", [] ] } }
         }
       },
-      { '$sort' => {
+      { "$sort" => {
           sorting[:field] => directions[sorting[:direction].to_sym]
         }
       },
       {
-        '$skip' => pagination[:skip]
+        "$skip" => pagination[:skip]
       },
       {
-        '$limit' => pagination[:take]
-      }])
+        "$limit" => pagination[:take]
+      } ])
 
-    list_json = list_json.map do |item_json| 
+    list_json = list_json.map do |item_json|
       item_json["name"] = item_json["name"][I18n.locale]
       self.new(item_json)
     end
 
-    [list_json, collection.count]
+    [ list_json, collection.count ]
   end
 
   def create_for_all_locales
     saved_name = self.name
-    
+
     LocaleLooper.run do
       self.name = saved_name
     end

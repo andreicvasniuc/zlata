@@ -9,6 +9,9 @@ const LEGACY_COOKIE = 'NG_TRANSLATE_LANG_KEY'
 
 export const isLocale = (value: unknown): value is Locale => LOCALES.includes(value as Locale)
 
+// `ua` is the code of URLs, the API and the database; `lang` attributes need the ISO 639-1 code `uk`.
+export const htmlLang = (locale: Locale): string => (locale === 'ua' ? 'uk' : locale)
+
 function readLegacyCookie(): string | undefined {
   const match = document.cookie.match(new RegExp(`(?:^|; )${LEGACY_COOKIE}=([^;]*)`))
   return match?.[1] ? decodeURIComponent(match[1]) : undefined

@@ -17,13 +17,13 @@ RSpec.describe 'Public catalog API', type: :request do
       api_get '/api/collections/dresses'
 
       expect(response).to have_http_status(:ok)
-      expect(names('collections')).to eq(['New dresses', 'Old dresses'])
+      expect(names('collections')).to eq([ 'New dresses', 'Old dresses' ])
     end
 
     it 'lists published accessory collections' do
       api_get '/api/collections/accessories'
 
-      expect(names('collections')).to eq(['Bags'])
+      expect(names('collections')).to eq([ 'Bags' ])
     end
 
     it 'returns ids as {"$oid": ...}, plus slug and products_count' do
@@ -32,7 +32,7 @@ RSpec.describe 'Public catalog API', type: :request do
       item = json['collections'].first
       expect(item['_id']).to match('$oid' => /\A\h{24}\z/)
       expect(item['slug']).to eq('new-dresses')
-      expect(item['_slugs']).to eq(['new-dresses'])
+      expect(item['_slugs']).to eq([ 'new-dresses' ])
       expect(item).to have_key('products_count')
     end
 
@@ -40,7 +40,7 @@ RSpec.describe 'Public catalog API', type: :request do
       %w[en ua ru ro].each do |locale|
         api_get "/#{locale}/api/collections/dresses"
         expect(response).to have_http_status(:ok)
-        expect(names('collections')).to eq(['New dresses', 'Old dresses'])
+        expect(names('collections')).to eq([ 'New dresses', 'Old dresses' ])
       end
     end
   end
@@ -63,7 +63,7 @@ RSpec.describe 'Public catalog API', type: :request do
       expect(item['name']).to eq('Rose')
       expect(item['slug']).to eq('rose')
       expect(item['collection_slug']).to eq('spring')
-      expect(item['images'].map { |i| i['url'] }).to eq(['https://img.example.test/cover.jpg', 'https://img.example.test/other.jpg'])
+      expect(item['images'].map { |i| i['url'] }).to eq([ 'https://img.example.test/cover.jpg', 'https://img.example.test/other.jpg' ])
       expect(item['cover_image']['url']).to eq('https://img.example.test/cover.jpg')
       expect(item['cover_image']['_id']).to match('$oid' => /\A\h{24}\z/)
     end
@@ -73,7 +73,7 @@ RSpec.describe 'Public catalog API', type: :request do
 
       api_get '/api/collections/spring'
 
-      products = json['collection']['products'].to_h { |item| [item['name'], item] }
+      products = json['collection']['products'].to_h { |item| [ item['name'], item ] }
       expect(products['Lily']).to include('price' => 1200, 'currency' => 'EUR')
       expect(products['Rose']).to include('price' => nil, 'currency' => nil)
     end
@@ -89,7 +89,7 @@ RSpec.describe 'Public catalog API', type: :request do
       I18n.with_locale(:ua) { Admin::Collection.find(collection.id).update(name: 'Spring UA') }
 
       api_get '/ua/api/collections/spring-ua'
-      expect(json['collection']).to include('name' => 'Spring UA', 'slug' => 'spring-ua', '_slugs' => ['spring-ua'])
+      expect(json['collection']).to include('name' => 'Spring UA', 'slug' => 'spring-ua', '_slugs' => [ 'spring-ua' ])
 
       api_get '/en/api/collections/spring-ua'
       expect(json['collection']['name']).to eq('Spring')
@@ -118,7 +118,7 @@ RSpec.describe 'Public catalog API', type: :request do
       api_get '/api/products/top_list'
 
       expect(response).to have_http_status(:ok)
-      expect(names('products')).to eq(['Newer top', 'Older top'])
+      expect(names('products')).to eq([ 'Newer top', 'Older top' ])
       expect(json['products'].first['collection_slug']).to eq('visible')
     end
   end
@@ -154,7 +154,7 @@ RSpec.describe 'Public catalog API', type: :request do
 
       api_get '/api/contact_groups/list'
 
-      expect(names('contact_groups')).to eq(['Sales'])
+      expect(names('contact_groups')).to eq([ 'Sales' ])
       expect(json['contact_groups'].first['contacts_count']).to eq(1)
       expect(json['contact_groups'].first['contacts'].first).to include('name' => '+380 00 000 00 00', 'contact_group_slug' => 'sales')
     end

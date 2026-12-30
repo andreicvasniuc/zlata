@@ -1,6 +1,6 @@
 class Admin::ProductsController < SecuredController
   before_action :set_collection
-  before_action :set_product, only: [:show, :update, :destroy]
+  before_action :set_product, only: [ :show, :update, :destroy ]
 
   # POST /admin/collections/:collection_id/products/search
   # POST /admin/collections/:collection_id/products/search.json
@@ -22,7 +22,7 @@ class Admin::ProductsController < SecuredController
     @product = @collection.products.build(product_params)
 
     if @product.save
-      render json: @product, status: :created#, location: @collection
+      render json: @product, status: :created# , location: @collection
     else
       render json: @product.errors, status: :unprocessable_entity
     end
@@ -32,7 +32,7 @@ class Admin::ProductsController < SecuredController
   # PATCH/PUT /admin/collections/:collection_id/products/1.json
   def update
     if @product.update(product_params)
-      render json: @product, status: :ok#, location: @collection
+      render json: @product, status: :ok# , location: @collection
     else
       render json: @product.errors, status: :unprocessable_entity
     end
@@ -43,9 +43,9 @@ class Admin::ProductsController < SecuredController
   def destroy
     @product.destroy
 
-    render json: @product, status: :ok#, location: @collection
+    render json: @product, status: :ok# , location: @collection
   end
-  
+
   private
 
     def set_collection
@@ -57,6 +57,6 @@ class Admin::ProductsController < SecuredController
     end
 
     def product_params
-      params.require(:product).permit(:name, :description, :published, :is_top, :price, :currency, size_ids: [], color_ids: [])
+      params.require(:product).permit(:name, :description, :details_text, :seo_title, :seo_description, :published, :is_top, :price, :currency, size_ids: [], color_ids: [])
     end
 end

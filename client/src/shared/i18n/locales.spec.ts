@@ -25,7 +25,8 @@ describe.each(['app', 'admin'] as const)('%s locales', (namespace) => {
       const params = Object.fromEntries([...value.matchAll(/\{(\w+)\}/g)].map(([token, name]) => [name, token]))
       const rendered = i18n.global.t(key, params, { locale })
       expect(value, `${locale}:${key}`).not.toContain('{{')
-      expect(rendered, `${locale}:${key}`).toBe(value)
+      // a literal pipe is written `{'|'}`: a bare one separates the plural forms of a message
+      expect(rendered, `${locale}:${key}`).toBe(value.replaceAll("{'|'}", '|'))
     }
   })
 

@@ -115,6 +115,17 @@ test.describe('language', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   })
 
+  test('Ukrainian is linked at the unprefixed URL and marked up as "uk"', async ({ page }) => {
+    await page.goto(`/en/${catalog.collection}`)
+    const ukrainian = page.locator('.site-header-desktop .language-selector a[data-locale="ua"]')
+    await expect(ukrainian).toHaveAttribute('href', `/${catalog.collection}`)
+
+    await ukrainian.click()
+
+    await expect(page).toHaveURL(new RegExp(`/${catalog.collection}$`))
+    await expect(page.locator('html')).toHaveAttribute('lang', 'uk')
+  })
+
   test('internal links keep the locale prefix', async ({ page }) => {
     await page.goto('/ro/collections')
     await page.locator('.portfolio-item a').first().click()

@@ -6,11 +6,11 @@ import ContactForm from '../components/ContactForm.vue'
 import ContactGroups from '../components/ContactGroups.vue'
 import PageLayout from '../components/PageLayout.vue'
 import { useLoader } from '../composables/useLoader'
-import { usePageTitle } from '../composables/usePageTitle'
+import { useDocumentTitle } from '../composables/usePageTitle'
 
 const { t } = useI18n()
 const title = computed(() => t('CONTACTS'))
-usePageTitle(title)
+useDocumentTitle(() => t('SEO_CONTACTS_TITLE'))
 
 const { data, loading } = useLoader(async () => (await contactGroupsApi.list()).contact_groups ?? [])
 </script>

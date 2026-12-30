@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="<%= @meta.locale %>">
+<html lang="<%= @meta.html_lang %>">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="app-base" content="<%= @app_base %>">
+<% if @ga_measurement_id %>
+    <meta name="ga-measurement-id" content="<%= @ga_measurement_id %>">
+<% end %>
     <title><%= @meta.title %></title>
 <% if @meta.description %>
     <meta name="description" content="<%= @meta.description %>">
@@ -18,7 +21,7 @@
     <meta property="og:title" content="<%= @meta.title %>">
     <meta property="og:description" content="<%= @meta.description %>">
     <meta property="og:url" content="<%= @meta.canonical %>">
-    <meta property="og:locale" content="<%= @meta.locale %>">
+    <meta property="og:locale" content="<%= @meta.og_locale %>">
 <% if @meta.image %>
     <meta property="og:image" content="<%= @meta.image %>">
     <meta name="twitter:card" content="summary_large_image">
@@ -27,16 +30,17 @@
     <meta property="product:price:amount" content="<%= @meta.price %>">
     <meta property="product:price:currency" content="<%= @meta.currency %>">
 <% end %>
-<% if @meta.json_ld %>
-    <script type="application/ld+json"><%= raw @meta.json_ld.to_json %></script>
+<% @meta.json_ld.to_a.each do |data| %>
+    <script type="application/ld+json"><%= raw data.to_json %></script>
 <% end %>
 <% @meta.alternates.each do |code, url| %>
     <link rel="alternate" hreflang="<%= code %>" href="<%= url %>">
 <% end %>
 <% end %>
-    <%= vite_tags "app" %>
+    <%= vite_tags "app", views: page_chunks(@meta.content) %>
   </head>
   <body>
-    <div id="app"></div>
+    <%# The page content for search engines and the first paint. The app mounts next to it and replaces it once its own data has arrived. %>
+    <div id="app"><% if @meta.content %><div id="server-content"><%= render "home/content/#{@meta.content[:kind]}", content: @meta.content %></div><% end %></div>
   </body>
 </html>

@@ -19,6 +19,11 @@ export interface Product {
   id: Id
   name: string
   description?: string
+  // text of the "Details & Fabric" section of the product page; blank means the site-wide default (ProductInfo)
+  details_text?: string | null
+  // title and description in search results; blank means the template of the server (config/locales/seo.*.yml)
+  seo_title?: string | null
+  seo_description?: string | null
   published: boolean
   is_top?: boolean
   size_ids: Id[]
@@ -34,10 +39,52 @@ export interface Product {
   updated_at?: string
 }
 
+// the site-wide texts of the product page: the default for "Details & Fabric", the only text of "Delivery & Payment"
+export interface ProductInfo {
+  details_text?: string | null
+  delivery_text?: string | null
+}
+
+// the text of the Saved page, in the current locale; blank hides the intro
+export interface SavedPage {
+  intro?: string | null
+}
+
+// the numbered steps section of the home page; the texts are in the current locale
+export interface StepsSectionStep {
+  id: Id
+  title?: string | null
+  text?: string | null
+}
+
+export interface StepsSection {
+  eyebrow?: string | null
+  heading?: string | null
+  published?: boolean | null
+  steps: StepsSectionStep[]
+}
+
+// the Instagram photo grid of the home page; the alt text is in the current locale
+export interface InstagramSectionTile {
+  id: Id
+  image_url?: string | null
+  post_url?: string | null
+  alt?: string | null
+}
+
+export interface InstagramSection {
+  heading?: string | null
+  link_label?: string | null
+  published?: boolean | null
+  tiles: InstagramSectionTile[]
+}
+
 export interface Collection {
   id: Id
   name: string
   description?: string
+  seo_title?: string | null
+  seo_description?: string | null
   published: boolean
   has_accessories?: boolean
   slug: string

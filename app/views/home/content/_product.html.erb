@@ -1,0 +1,52 @@
+<%# A product: photos, name, price, colors, sizes and description (ProductDetails). %>
+<% collection = content[:collection] %>
+<% product = content[:product] %>
+<% accessories = collection.has_accessories %>
+<% price = shell_price(product) %>
+<% published = collection.products.select(&:published) %>
+<% position = published.index(product) %>
+<% aside = render("home/content/product_navigation", products: published, position: position, collection: collection) if position && published.length > 1 %>
+<%= render layout: "home/content/page",
+           locals: { section: (accessories ? :accessories : :collections), compact: true, aside: aside,
+                     breadcrumb: [ [ shell_t(accessories ? :all_accessories : :all_collections), (accessories ? "/accessories" : "/collections") ],
+                                   [ collection.name, "/#{collection.slug}" ], [ product.name, nil ] ] } do %>
+  <article class="item-details">
+    <div class="gallery">
+      <% cover_first(product.images.to_a).each_with_index do |image, index| %>
+        <%= link_to image.url, class: (image.is_cover ? "cover" : "no-cover"), target: "_blank", rel: "noreferrer" do %>
+          <%= tag.img src: image.url, alt: shell_t(accessories ? :photo_alt_accessory : :photo_alt_dress, name: product.name, n: index + 1),
+                      width: 600, height: 800, loading: (index.zero? ? "eager" : "lazy"), fetchpriority: (index.zero? ? "high" : nil) %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="info">
+      <p class="eyebrow"><%= collection.name %></p>
+      <h1><%= product.name %></h1>
+      <% if price %>
+        <p class="price" data-testid="product-price"><%= price %></p>
+      <% else %>
+        <p class="price price-request"><%= shell_t(:price_on_request) %></p>
+      <% end %>
+
+      <div class="extra-fields">
+        <% { colors: content[:colors], sizes: content[:sizes] }.each do |label, items| %>
+          <% if items.any? %>
+            <div class="extra-field">
+              <span class="field-label"><%= shell_t(label) %></span>
+              <ul class="chips">
+                <% items.each do |item| %><li class="chip"><%= item.name %></li><% end %>
+              </ul>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+      <% if product.description.present? %>
+        <p class="description"><%= product.description %></p>
+      <% end %>
+
+      <%= link_to shell_t(:inquire_about, name: product.name), shell_path("/contacts?#{{ product: product.name }.to_query}"),
+                  class: "btn btn-primary btn-block inquire" %>
+    </div>
+  </article>
+<% end %>

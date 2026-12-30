@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { DEFAULT_LOCALE, getSavedLocale, resolveLocale, saveLocale } from './locale'
+import { DEFAULT_LOCALE, getSavedLocale, htmlLang, resolveLocale, saveLocale } from './locale'
 
 const clearCookie = () => {
   document.cookie = 'NG_TRANSLATE_LANG_KEY=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
@@ -40,5 +40,11 @@ describe('resolveLocale', () => {
   it('ignores a saved value that is not a locale', () => {
     localStorage.setItem('zlata.locale', 'xx')
     expect(getSavedLocale()).toBeUndefined()
+  })
+})
+
+describe('htmlLang', () => {
+  it('uses the ISO 639-1 code for Ukrainian and keeps the others', () => {
+    expect(['en', 'ua', 'ru', 'ro'].map((code) => htmlLang(code as 'en'))).toEqual(['en', 'uk', 'ru', 'ro'])
   })
 })

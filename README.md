@@ -72,6 +72,8 @@ The specs also cover the HTML shells (meta tags, hreflang, 404 for unknown colle
 
 How it reaches the browser: `pnpm build` writes `public/build/` (hashed files plus `.vite/manifest.json`). `HomeController` renders the HTML shell and the `vite_tags` helper reads the manifest to add the script, CSS and preload tags. Rails also puts the per-page title, description, Open Graph tags, canonical URL and hreflang links into the public shell, and answers 404 for unknown or unpublished collections and products.
 
+The shell also carries the page itself inside `#app > #server-content` (`app/views/home/content/`): header, breadcrumbs, H1, photos, price, descriptions and links for the home, collection list, collection, product and contacts pages, so search engines see the content without running JavaScript. The app mounts next to it, hidden, and replaces it once its pages have loaded their data (`client/src/app/handover.ts`). The wording comes from `config/locales/shell.*.yml`, which must match `client/src/shared/locales/app/*.json` (a spec checks it); the markup and class names follow the Vue components, so keep them in step when you change a component's layout. The pages' styles are linked in the shell (`vite_tags ... views:`), so the content is styled before the app loads.
+
 ### Develop
 
 ```powershell
@@ -130,22 +132,48 @@ Runs the app the way Heroku does (`RAILS_ENV=production`, no development gems, c
 | `SECRET_KEY_BASE` | Rails secret; also signs the admin JWTs |
 | `RAILS_ENV`, `RACK_ENV`, `LANG` | `production`, `production`, `en_US.UTF-8` on Heroku. `RAILS_SERVE_STATIC_FILES` is no longer needed |
 | `gmail_username`, `gmail_password`, `to_email` | Contact form email (Gmail SMTP) |
+| `GA_MEASUREMENT_ID` | GA4 measurement ID (`G-…`). Set only on production: without it the public site has no analytics code, consent banner or events. See `docs/SEO_IMPROVEMENT_PLAN.md`, Phase 0 |
+| `SITE_URL` | Public origin of the site (`https://zlata-weddingfashion.com`, no path). Set on production: canonical URLs, hreflang and the sitemap use it instead of the request host, and `www.<host>` is redirected (301) to it. Unset locally: the request host is used and nothing is redirected |
 | `FORCE_SSL` | Set to `false` to disable the HTTPS redirect (local production runs only) |
 | `MONGO_URI`, `MONGO_TEST_URI` | MongoDB for development and tests (set by `docker-compose.yml`) |
 
-## Deployment
+## Daily workflow
 
-Heroku (stack heroku-26), classic Ruby buildpack, manual deploy. Commit a fresh `public/build/` before deploying (see [Build and commit](#build-and-commit)). The upgraded app runs as `zlata-weddingfashion`; the old `zlata` app (heroku-16, 2020 slug) stays as the rollback until decommissioned. The full procedure, cutover and rollback are in [DEPLOYMENT_RUNBOOK.md](DEPLOYMENT_RUNBOOK.md).
+Changes go to `develop` through squash-merged pull requests.
 
 ```powershell
-.\deploy.ps1                       # pushes develop to zlata-weddingfashion, asks for confirmation
+.\new-branch.ps1 feat/my-change                # 1. update develop, create the branch
+# ...work and commit...
+.\pr.ps1 -Title "feat: my change"              # 2. check, push, open a PR to develop
+.\pr.ps1 -Merge -SkipChecks                    #    squash-merge it and clean up
+.\release.ps1                                  # 3. update develop and deploy it
+```
+
+One-time setup: `winget install --id GitHub.cli`, open a new terminal, then `gh auth login` with an account that can write to the repository.
+
+- `pr.ps1` never commits. Before pushing it runs the checks that match the changed files: rubocop first (it is quick, in Docker), then `.\build.ps1 -Check`, then `pnpm check` for the frontend side by side with rspec (in Docker) for the backend; rspec also runs when `public/build/` changed. Docs and scripts need no checks. A check that passed is remembered for the same committed files (`.git/pr-checks.json`), so a retry runs only the failed ones; `-Recheck` runs everything again. There is no CI on GitHub, so these local checks are the only ones. Playwright is not included.
+- If the branch is behind `develop`, merge `origin/develop` into it, run `.\build.ps1` and commit: `public/build/` has to be rebuilt, not merged by hand.
+- In Claude Code, `/pr` reviews and commits the change, writes the PR text and runs `pr.ps1 -Merge`, so the PR is squash-merged without asking again once the checks pass. It stops first if the review finds a problem.
+- `Get-Help .\pr.ps1 -Detailed` (and the same for the other scripts) lists the parameters.
+
+## Deployment
+
+Heroku (stack heroku-26), classic Ruby buildpack, manual deploy. Commit a fresh `public/build/` before deploying (see [Build and commit](#build-and-commit)). Production runs as the Heroku app `zlata` in region `eu` (AWS eu-west-1, Ireland), with the MongoDB Atlas M0 cluster in the same AWS region. The Rails 8 cutover procedure is in [DEPLOYMENT_RUNBOOK.md](DEPLOYMENT_RUNBOOK.md); the move to the EU is in [EU_REGION_MIGRATION_PLAN.md](EU_REGION_MIGRATION_PLAN.md).
+
+Deploy `develop` with `release.ps1`. It first brings the local `develop` to the same commit as GitHub, then calls `deploy.ps1`, which asks for confirmation. Use `deploy.ps1` directly to deploy another branch or app.
+
+```powershell
+.\release.ps1                      # updates develop, deploys it to zlata, asks for confirmation
+.\deploy.ps1                       # pushes the local develop as it is
 .\deploy.ps1 -Yes                  # no confirmation
 .\deploy.ps1 -Branch <branch> -App <app>
 ```
 
-`deploy.ps1` authenticates with a Heroku API key, from `$env:HEROKU_API_KEY` or else the gitignored `.mcp.json` (`mcpServers.heroku.env.HEROKU_API_KEY`). The key is sent as an HTTP header for that one push, so there is no `heroku login`, no `heroku-new` remote and no stored git credential. It pushes the committed state of the branch (uncommitted changes are not deployed) and then prints the latest release. After the first deploy, run `heroku run rails db:mongoid:create_indexes -a zlata-weddingfashion` (safe to repeat).
+After a deploy, open the site and the admin. If indexes changed, run `heroku run rails db:mongoid:create_indexes -a zlata`. To roll back, run `heroku rollback -a zlata` (or use the Activity tab in the Heroku dashboard): it restores the previous code, not database changes. Then revert the pull request on `develop`, or the next deploy brings the problem back.
 
-Heroku's URL for the app carries a suffix (`https://zlata-weddingfashion-<suffix>.herokuapp.com`). `heroku apps:info -a zlata-weddingfashion` shows it.
+`deploy.ps1` authenticates with a Heroku API key, from `$env:HEROKU_API_KEY` or else the gitignored `.mcp.json` (`mcpServers.heroku.env.HEROKU_API_KEY`). The key is sent as an HTTP header for that one push, so there is no `heroku login`, no `heroku-new` remote and no stored git credential. It pushes the committed state of the branch (uncommitted changes are not deployed) and then prints the latest release. After the first deploy, run `heroku run rails db:mongoid:create_indexes -a zlata` (safe to repeat).
+
+Heroku's URL for the app carries a suffix (`https://zlata-<suffix>.herokuapp.com`). `heroku apps:info -a zlata` shows it.
 
 ## Checking the API against the old version
 
@@ -174,14 +202,14 @@ The same specs also run against the old app: `docker compose --profile baseline 
 
 ```
 app/controllers/    public API (collections, products, ...), admin/ (secured), user_token, home (SPA shells), sitemaps
-app/helpers/        vite_helper.rb (`vite_tags`: reads the Vite manifest)
+app/helpers/        vite_helper.rb (`vite_tags`: reads the Vite manifest), page_content_helper.rb (server-rendered page content)
 app/models/         Mongoid models; admin/ models add locale handling for the admin API
-app/services/       AuthToken (JWT), PageMeta (meta tags and status per public URL)
+app/services/       AuthToken (JWT), PageMeta (meta tags, status and the records for the page content per public URL), PriceLabel
 lib/                DataProcessor (admin data export/import), LocaleLooper
 client/             Vue 3 source: src/app (public site), src/admin, src/shared; e2e/ (Playwright)
 public/build/       committed Vite build output (do not edit by hand)
 public/data/        import files used by the admin data import
 spec/               request specs
-script/             api_snapshot.rb
+script/             api_snapshot.rb, git_helpers.ps1 (used by new-branch.ps1, pr.ps1, release.ps1)
 docker/             baseline image and prepare script
 ```

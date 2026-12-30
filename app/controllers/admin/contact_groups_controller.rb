@@ -1,5 +1,5 @@
 class Admin::ContactGroupsController < SecuredController
-  before_action :set_contact_group, only: [:show, :update, :destroy]
+  before_action :set_contact_group, only: [ :show, :update, :destroy ]
 
   # POST /admin/contact_groups/search
   # POST /admin/contact_groups/search.json
@@ -52,7 +52,7 @@ class Admin::ContactGroupsController < SecuredController
 
     render json: @contact_group, status: :ok
   end
-  
+
   private
 
     def set_contact_group

@@ -27,6 +27,15 @@ pnpm exec playwright test e2e/admin/products.spec.ts
 pnpm build                   # vue-tsc, then writes ../public/build
 ```
 
+Git workflow (needs the GitHub CLI; PRs go to `develop`, not `master`; see README, "Daily workflow"):
+
+```powershell
+.\new-branch.ps1 feat/my-change        # update develop, create the branch
+.\pr.ps1 -Title "feat: my change"      # run the checks, push, open the PR (never commits)
+.\pr.ps1 -Merge -SkipChecks            # squash-merge and delete the branch; only after the user confirms (/pr counts)
+.\release.ps1                          # update develop and deploy it; run by the user
+```
+
 ## Frontend build output is committed
 
 Heroku uses only the classic Ruby buildpack and never builds the frontend. Any change under `client/src` needs `pnpm build` and the regenerated `public/build/` in the **same commit**, or production keeps serving the old version. Never hand-edit `public/build/`. `HomeController` renders the HTML shells (`app/views/home/*.html.erb`), and `ViteHelper#vite_tags` reads `public/build/.vite/manifest.json`. If the manifest names a missing file, `ViteHelper::MissingEntry` makes pages return 500. `spec/helpers/vite_helper_spec.rb` and the shell specs catch this.
@@ -39,6 +48,7 @@ Heroku uses only the classic Ruby buildpack and never builds the frontend. Any c
 - **Auth.** `POST /user_token` returns a JWT (`app/services/auth_token.rb`, signed with `SECRET_KEY_BASE`). Admin controllers inherit `SecuredController` (Bearer token through `Authenticable`).
 - **ID JSON format.** `config/initializers/bson_object_id_json.rb` keeps ObjectIds as `{"$oid": "..."}`, matching the old API (`lib/data_processor.rb` and the API snapshots depend on it). In the frontend, `client/src/shared/api/normalize.ts` is the only place that maps `_id`/`$oid` to a string `id`.
 - **SEO shell.** `PageMeta` (`app/services/page_meta.rb`) computes the title, meta and OG tags, canonical URL and hreflang for each public URL, and returns 404 for unknown or unpublished collections and products. `/sitemap.xml` comes from `SitemapsController`.
+- **Server-rendered content.** The shell also renders the page itself into `#app > #server-content` (`app/views/home/content/*`, data from `PageMeta#content`, texts from `config/locales/shell.*.yml`, which must equal the matching keys in `client/src/shared/locales/app/*.json`). The markup and class names mirror the Vue components. `client/src/app/handover.ts` mounts the app next to it, hidden, and removes it when all `useLoader` calls have settled. A component's layout change needs the same change in the matching partial.
 - **Frontend.** One Vite project with two entries: `src/app` (public site, Tailwind) and `src/admin` (PrimeVue). They share `src/shared` (typed API client in `api/resources`, session/token, i18n and locale files). Aliases: `@app`, `@admin`, `@shared`. In dev, a Vite plugin serves the SPA fallback; in production, Rails serves it.
 - **Admin data export/import.** `Admin::DataController` → `lib/data_processor.rb`; import files are in `public/data/*.json`.
 
@@ -46,4 +56,4 @@ Heroku uses only the classic Ruby buildpack and never builds the frontend. Any c
 
 - The API must stay compatible with the old app's responses. `script/api_snapshot.rb` records and compares responses (see README, "Checking the API against the old version").
 - Playwright e2e specs create and delete `e2e-`-prefixed records in the local dev database.
-- Deploy: `.\deploy.ps1` pushes the committed state of `develop` to Heroku app `zlata-weddingfashion`. Deploying to production is outward-facing, so confirm with the user first.
+- Deploy: the normal way is `.\release.ps1`, run by the user. It syncs `develop` with GitHub and calls `.\deploy.ps1`, which pushes the committed state of `develop` to Heroku app `zlata` (region `eu`, database on Atlas AWS eu-west-1). Deploying to production is outward-facing, so never deploy without the user's confirmation.

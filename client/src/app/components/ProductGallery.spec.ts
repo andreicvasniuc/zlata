@@ -29,14 +29,38 @@ describe('ProductGallery', () => {
   })
   afterEach(() => document.body.replaceChildren())
 
-  it('renders a link to the full picture for every image, the cover first', async () => {
-    const { wrapper } = await mountWithApp(ProductGallery, { props: { images, alt: 'Diana' } })
+  it('renders a link to the full picture for every image, the cover first, each described by its number', async () => {
+    const { wrapper } = await mountWithApp(ProductGallery, { props: { images, name: 'Diana' } })
 
     const links = wrapper.findAll('.gallery a')
     expect(links.map((link) => link.attributes('href'))).toEqual(['cover.jpg', 'a.jpg', 'b.jpg'])
     expect(links[0]?.classes()).toContain('cover')
     expect(links[1]?.classes()).toContain('no-cover')
-    expect(links[0]?.get('img').attributes('alt')).toBe('Diana')
+    expect(links.map((link) => link.get('img').attributes('alt'))).toEqual([
+      'Diana wedding dress, photo 1',
+      'Diana wedding dress, photo 2',
+      'Diana wedding dress, photo 3',
+    ])
+  })
+
+  it('describes the photos of an accessory as such', async () => {
+    const { wrapper } = await mountWithApp(ProductGallery, { props: { images, name: 'Veil', accessory: true } })
+
+    expect(wrapper.get('.gallery img').attributes('alt')).toBe('Veil bridal accessory, photo 1')
+  })
+
+  it('loads the main photo first and the rest lazily, with a size that keeps the page from jumping', async () => {
+    const { wrapper } = await mountWithApp(ProductGallery, { props: { images, name: 'Diana' } })
+
+    const [main, ...others] = wrapper.findAll('.gallery img')
+    expect(main?.attributes('fetchpriority')).toBe('high')
+    expect(main?.attributes('loading')).toBe('eager')
+    expect(others.map((img) => [img.attributes('loading'), img.attributes('fetchpriority')])).toEqual([
+      ['lazy', undefined],
+      ['lazy', undefined],
+    ])
+    expect(main?.attributes('width')).toBe('600')
+    expect(main?.attributes('height')).toBe('800')
   })
 
   it('opens the pictures in PhotoSwipe, created on the gallery element', async () => {

@@ -5,6 +5,16 @@ const PHONE = /^\+?[\d\s().-]{6,}$/
 
 const digitsOf = (value: string) => value.replace(/\D/g, '')
 
+// The channel a contact link opens, as a label for analytics.
+export function contactChannel(href: string): string {
+  if (href.startsWith('mailto:')) return 'email'
+  if (href.startsWith('tel:')) return 'phone'
+  if (href.startsWith('viber:')) return 'viber'
+  if (href.startsWith('https://wa.me/')) return 'whatsapp'
+  if (/^https?:\/\/t\.me\//.test(href)) return 'telegram'
+  return 'other'
+}
+
 export function contactHref(cssClass: string | undefined, value: string): string | undefined {
   const text = value.trim()
   const digits = digitsOf(text)

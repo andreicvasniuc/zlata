@@ -64,6 +64,8 @@ describe('CollectionEditor', () => {
     expect(collectionsApi.create).toHaveBeenCalledWith({
       name: 'New one',
       description: 'About it',
+      seo_title: '',
+      seo_description: '',
       published: false,
       has_accessories: false,
     })
@@ -111,11 +113,32 @@ describe('CollectionEditor', () => {
     expect(collectionsApi.update).toHaveBeenCalledWith('queen', {
       name: 'Queen 2',
       description: 'Royal dresses',
+      seo_title: '',
+      seo_description: '',
       published: true,
       has_accessories: false,
     })
     expect(collectionsApi.create).not.toHaveBeenCalled()
     expect(wrapper.props('visible')).toBe(false)
+  })
+
+  it('shows and sends the title and description for search results', async () => {
+    vi.mocked(collectionsApi.update).mockResolvedValue(collection)
+    mountEditor({ collection: { ...collection, seo_title: 'Queen gowns', seo_description: null } })
+    await flush()
+
+    expect(field('collection-seo-title').value).toBe('Queen gowns')
+    expect(field('collection-seo-description').value).toBe('')
+
+    setValue(field('collection-seo-description'), 'Gowns for queens')
+    await flush()
+    saveButton().click()
+    await flush()
+
+    expect(collectionsApi.update).toHaveBeenCalledWith(
+      'queen',
+      expect.objectContaining({ seo_title: 'Queen gowns', seo_description: 'Gowns for queens' }),
+    )
   })
 
   it('starts on the image tab when asked to and shows the current image', async () => {

@@ -15,7 +15,7 @@ RSpec.describe 'Admin sizes, colors and social networkings', type: :request do
         expect(response).to have_http_status(:created)
         expect(json).to include('name' => 'Ivory')
         expect(json['_id']).to match('$oid' => /\A\h{24}\z/)
-        expect(model.find(oid(json)).name_translations.transform_keys(&:to_s)).to eq(locales.to_h { |l| [l, 'Ivory'] })
+        expect(model.find(oid(json)).name_translations.transform_keys(&:to_s)).to eq(locales.to_h { |l| [ l, 'Ivory' ] })
       end
 
       it "GET list returns every #{kind} sorted by name" do
@@ -71,7 +71,7 @@ RSpec.describe 'Admin sizes, colors and social networkings', type: :request do
       api_post '/admin/social_networkings/search', search_body(search: 'Insta', sorting: { field: 'name.en', direction: 'asc' }), headers: headers
 
       expect(response).to have_http_status(:ok)
-      expect(json['socialNetworkings'].map { |n| n['name'] }).to eq(['Instagram'])
+      expect(json['socialNetworkings'].map { |n| n['name'] }).to eq([ 'Instagram' ])
       expect(json['totalCount']).to eq(2)
     end
 

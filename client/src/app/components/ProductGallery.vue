@@ -5,9 +5,14 @@ import PhotoSwipeLightbox from 'photoswipe/lightbox'
 import 'photoswipe/style.css'
 import type { ImageFile } from '@shared/types'
 
-defineProps<{ images: ImageFile[]; alt?: string }>()
+const props = defineProps<{ images: ImageFile[]; name?: string; accessory?: boolean }>()
 
 const { t } = useI18n()
+
+// every photo gets its own description, e.g. "Wedding dress Diana, photo 2"
+function altFor(index: number) {
+  return props.name ? t(props.accessory ? 'PHOTO_ALT_ACCESSORY' : 'PHOTO_ALT_DRESS', { name: props.name, n: index + 1 }) : ''
+}
 
 const gallery = ref<HTMLElement | null>(null)
 let lightbox: PhotoSwipeLightbox | undefined
@@ -42,7 +47,7 @@ onBeforeUnmount(() => {
 <template>
   <div ref="gallery" class="gallery">
     <a
-      v-for="image in images"
+      v-for="(image, index) in images"
       :key="image.id"
       :href="image.url"
       :class="image.is_cover ? 'cover' : 'no-cover'"
@@ -51,7 +56,16 @@ onBeforeUnmount(() => {
       target="_blank"
       rel="noreferrer"
     >
-      <img :src="image.url" :alt="alt" @load="onLoad($event, image.id)" />
+      <!-- the main photo is what the page is waiting for; the rest load as they come near -->
+      <img
+        :src="image.url"
+        :alt="altFor(index)"
+        width="600"
+        height="800"
+        :loading="index === 0 ? 'eager' : 'lazy'"
+        :fetchpriority="index === 0 ? 'high' : undefined"
+        @load="onLoad($event, image.id)"
+      />
     </a>
     <span v-if="images.length" class="zoom-hint" aria-hidden="true">{{ t('ZOOM_HINT') }}</span>
   </div>
