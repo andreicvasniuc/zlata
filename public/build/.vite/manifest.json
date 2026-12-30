@@ -15,21 +15,21 @@
       "_textarea-DcpmZOJt.js"
     ]
   },
-  "_ItemGrid-CYjXWjpZ.js": {
-    "file": "assets/ItemGrid-CYjXWjpZ.js",
+  "_ItemGrid-DEq33NcG.css": {
+    "file": "assets/ItemGrid-DEq33NcG.css",
+    "src": "_ItemGrid-DEq33NcG.css"
+  },
+  "_ItemGrid-Uz5_AESO.js": {
+    "file": "assets/ItemGrid-Uz5_AESO.js",
     "name": "ItemGrid",
     "imports": [
       "_vue-router-BWJeLZOJ.js",
       "src/app/main.ts",
-      "_usePageTitle-CWyKjHIb.js"
+      "_usePageTitle-Dc3r20nD.js"
     ],
     "css": [
       "assets/ItemGrid-DEq33NcG.css"
     ]
-  },
-  "_ItemGrid-DEq33NcG.css": {
-    "file": "assets/ItemGrid-DEq33NcG.css",
-    "src": "_ItemGrid-DEq33NcG.css"
   },
   "_LanguageSelector-B6FcDttp.js": {
     "file": "assets/LanguageSelector-B6FcDttp.js",
@@ -46,8 +46,8 @@
       "assets/ua-BSiqwwjH.png"
     ]
   },
-  "_NotFoundContent-Ci4BzJjb.js": {
-    "file": "assets/NotFoundContent-Ci4BzJjb.js",
+  "_NotFoundContent-LUGW4wc2.js": {
+    "file": "assets/NotFoundContent-LUGW4wc2.js",
     "name": "NotFoundContent",
     "imports": [
       "_vue-router-BWJeLZOJ.js",
@@ -166,13 +166,13 @@
       "_vue-router-BWJeLZOJ.js"
     ]
   },
-  "_useActiveSection-nILcYqC4.js": {
-    "file": "assets/useActiveSection-nILcYqC4.js",
+  "_useActiveSection-CpkEmati.js": {
+    "file": "assets/useActiveSection-CpkEmati.js",
     "name": "useActiveSection",
     "imports": [
       "_vue-router-BWJeLZOJ.js",
       "_layout-DF931Ktp.js",
-      "_usePageTitle-CWyKjHIb.js"
+      "_usePageTitle-Dc3r20nD.js"
     ]
   },
   "_useBusy-DRL9dKRi.js": {
@@ -220,8 +220,8 @@
       "src/admin/main.ts"
     ]
   },
-  "_usePageTitle-CWyKjHIb.js": {
-    "file": "assets/usePageTitle-CWyKjHIb.js",
+  "_usePageTitle-Dc3r20nD.js": {
+    "file": "assets/usePageTitle-Dc3r20nD.js",
     "name": "usePageTitle",
     "imports": [
       "_vue-router-BWJeLZOJ.js",
@@ -827,7 +827,7 @@
     "src": "src/app/assets/logo-black.png"
   },
   "src/app/layouts/AppLayout.vue": {
-    "file": "assets/AppLayout-Cp0CcPE8.js",
+    "file": "assets/AppLayout-DkeBeILp.js",
     "name": "AppLayout",
     "src": "src/app/layouts/AppLayout.vue",
     "isDynamicEntry": true,
@@ -842,7 +842,7 @@
     ]
   },
   "src/app/main.ts": {
-    "file": "assets/app-CiDQduph.js",
+    "file": "assets/app-Bo-wuCga.js",
     "name": "app",
     "src": "src/app/main.ts",
     "isEntry": true,
@@ -864,41 +864,41 @@
     ]
   },
   "src/app/views/CollectionListView.vue": {
-    "file": "assets/CollectionListView-Ks0Xs8BF.js",
+    "file": "assets/CollectionListView-DHLzjvF8.js",
     "name": "CollectionListView",
     "src": "src/app/views/CollectionListView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-BWJeLZOJ.js",
-      "_usePageTitle-CWyKjHIb.js",
-      "_ItemGrid-CYjXWjpZ.js",
-      "_NotFoundContent-Ci4BzJjb.js",
+      "_usePageTitle-Dc3r20nD.js",
+      "_ItemGrid-Uz5_AESO.js",
+      "_NotFoundContent-LUGW4wc2.js",
       "src/app/main.ts"
     ]
   },
   "src/app/views/CollectionView.vue": {
-    "file": "assets/CollectionView-BueL97zf.js",
+    "file": "assets/CollectionView-7mU2qkl0.js",
     "name": "CollectionView",
     "src": "src/app/views/CollectionView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-BWJeLZOJ.js",
-      "_usePageTitle-CWyKjHIb.js",
-      "_ItemGrid-CYjXWjpZ.js",
-      "_NotFoundContent-Ci4BzJjb.js",
+      "_usePageTitle-Dc3r20nD.js",
+      "_ItemGrid-Uz5_AESO.js",
+      "_NotFoundContent-LUGW4wc2.js",
       "src/app/main.ts",
-      "_useActiveSection-nILcYqC4.js",
+      "_useActiveSection-CpkEmati.js",
       "_usePriceLabel-cxCrwpXu.js"
     ]
   },
   "src/app/views/ContactsView.vue": {
-    "file": "assets/ContactsView-DEhig90O.js",
+    "file": "assets/ContactsView-Cb4S--zZ.js",
     "name": "ContactsView",
     "src": "src/app/views/ContactsView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-BWJeLZOJ.js",
-      "_usePageTitle-CWyKjHIb.js",
+      "_usePageTitle-Dc3r20nD.js",
       "src/app/main.ts",
       "_notifier-Dibeb0Ce.js"
     ],
@@ -907,49 +907,49 @@
     ]
   },
   "src/app/views/HomeView.vue": {
-    "file": "assets/HomeView-C2PpJdoP.js",
+    "file": "assets/HomeView-Bzsba8tC.js",
     "name": "HomeView",
     "src": "src/app/views/HomeView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-BWJeLZOJ.js",
-      "_usePageTitle-CWyKjHIb.js",
+      "_usePageTitle-Dc3r20nD.js",
       "src/app/main.ts",
       "_arrow-right-Cwfc3IjY.js",
-      "_ItemGrid-CYjXWjpZ.js"
+      "_ItemGrid-Uz5_AESO.js"
     ],
     "css": [
       "assets/HomeView-BlgoO75T.css"
     ]
   },
   "src/app/views/PrivacyView.vue": {
-    "file": "assets/PrivacyView-Dz3N4SPl.js",
+    "file": "assets/PrivacyView-BlOFvzXw.js",
     "name": "PrivacyView",
     "src": "src/app/views/PrivacyView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-BWJeLZOJ.js",
       "src/app/main.ts",
-      "_usePageTitle-CWyKjHIb.js"
+      "_usePageTitle-Dc3r20nD.js"
     ],
     "css": [
       "assets/PrivacyView-RJCF0GYj.css"
     ]
   },
   "src/app/views/ProductView.vue": {
-    "file": "assets/ProductView-bv_mISgf.js",
+    "file": "assets/ProductView-CJ5TJtcO.js",
     "name": "ProductView",
     "src": "src/app/views/ProductView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-BWJeLZOJ.js",
-      "_usePageTitle-CWyKjHIb.js",
-      "_NotFoundContent-Ci4BzJjb.js",
+      "_usePageTitle-Dc3r20nD.js",
+      "_NotFoundContent-LUGW4wc2.js",
       "_usePriceLabel-cxCrwpXu.js",
       "src/app/main.ts",
       "_notifier-Dibeb0Ce.js",
       "_arrow-right-Cwfc3IjY.js",
-      "_useActiveSection-nILcYqC4.js"
+      "_useActiveSection-CpkEmati.js"
     ],
     "dynamicImports": [
       "node_modules/.pnpm/photoswipe@5.4.4/node_modules/photoswipe/dist/photoswipe.esm.js"
@@ -959,14 +959,14 @@
     ]
   },
   "src/app/views/SavedView.vue": {
-    "file": "assets/SavedView-D37cn-y5.js",
+    "file": "assets/SavedView-DI01wDUB.js",
     "name": "SavedView",
     "src": "src/app/views/SavedView.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue-router-BWJeLZOJ.js",
-      "_usePageTitle-CWyKjHIb.js",
-      "_ItemGrid-CYjXWjpZ.js",
+      "_usePageTitle-Dc3r20nD.js",
+      "_ItemGrid-Uz5_AESO.js",
       "src/app/main.ts",
       "_usePriceLabel-cxCrwpXu.js"
     ],

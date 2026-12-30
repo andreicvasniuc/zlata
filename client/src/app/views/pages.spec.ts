@@ -367,6 +367,16 @@ describe('collection page', () => {
     expect(wrapper.findAll('.breadcrumb li').map((item) => item.text())).toEqual(['Home', 'All Collections', 'Queen'])
   })
 
+  it('shows the intro of the collection under the heading, and none without one', async () => {
+    api.collectionsApi.get.mockResolvedValue({ collection: collection({ description: 'Gowns for queens.' }) })
+    const withIntro = await mountWithApp(CollectionView, { path: '/queen' })
+    expect(withIntro.wrapper.get('[data-testid="page-lead"]').text()).toBe('Gowns for queens.')
+
+    api.collectionsApi.get.mockResolvedValue({ collection: collection({ description: '' }) })
+    const without = await mountWithApp(CollectionView, { path: '/queen' })
+    expect(without.wrapper.find('[data-testid="page-lead"]').exists()).toBe(false)
+  })
+
   it('has a heart on every product card that saves and un-saves it', async () => {
     localStorage.clear()
     api.collectionsApi.get.mockResolvedValue({ collection: collection() })

@@ -1,7 +1,7 @@
 <%# The frame of every page: skip link, header, the heading band with the breadcrumb, the content (yield) and the footer.
     Markup and class names follow the app's components (AppHeader, PageLayout, AppFooter), so the page does not jump when
     the app takes over. Locals: section (the menu item to mark: :home, :collections, :accessories, :contacts), heading,
-    breadcrumb ([[name, path or nil]]), compact, bare. %>
+    breadcrumb ([[name, path or nil]]), lead (a short paragraph under the heading), compact, bare. %>
 <% section = local_assigns[:section] %>
 <% heading = local_assigns[:heading] %>
 <% breadcrumb = local_assigns[:breadcrumb] %>
@@ -70,6 +70,9 @@
         </div>
         <% if heading && !compact %>
           <h1><%= heading %></h1>
+        <% end %>
+        <% if local_assigns[:lead].present? && !compact %>
+          <p class="page-lead" data-testid="page-lead"><%= lead %></p>
         <% end %>
       </div>
     </div>
