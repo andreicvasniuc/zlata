@@ -9,7 +9,7 @@ import LoadingIcon from './LoadingIcon.vue'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
-const { data, loading } = useLoader(async () => (await productsApi.topList()).products ?? [])
+const { data, loading } = useLoader(async () => (await productsApi.topList()).products ?? [], { page: true })
 
 const items = computed<GridItem[]>(() =>
   (data.value ?? []).map((product) => ({

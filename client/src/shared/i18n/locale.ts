@@ -24,7 +24,8 @@ export function getSavedLocale(): Locale | undefined {
 
 export const saveLocale = (locale: Locale): void => localStorage.setItem(STORAGE_KEY, locale)
 
-// The URL locale wins, then the saved preference, then the default.
+// For the admin: the URL locale wins, then the saved preference, then the default. The public site does not use it:
+// there the URL alone says the language (no prefix is Ukrainian), so a link opens the page it names.
 export function resolveLocale(urlLocale?: string): Locale {
   if (isLocale(urlLocale)) return urlLocale
   return getSavedLocale() ?? DEFAULT_LOCALE

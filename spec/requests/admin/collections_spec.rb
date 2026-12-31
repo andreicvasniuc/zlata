@@ -4,10 +4,6 @@ RSpec.describe 'Admin collections, products and images', type: :request do
   let(:headers) { auth_headers }
   let(:locales) { %w[en ua ru ro] }
 
-  def translations(record, field)
-    record.public_send("#{field}_translations").transform_keys(&:to_s)
-  end
-
   describe 'collections' do
     it 'POST /admin/collections creates a collection with its name in every locale' do
       api_post '/admin/collections', { collection: { name: 'Spring', description: 'Light', published: true, has_accessories: false } }, headers: headers
@@ -124,6 +120,14 @@ RSpec.describe 'Admin collections, products and images', type: :request do
       expect(json['color_ids']).to eq([ color.id.to_s ])
       product = Admin::Collection.find(collection.id).products.first
       expect(translations(product, :name)).to eq(locales.to_h { |l| [ l, 'Rose' ] })
+    end
+
+    it 'PATCH keeps the URL of a renamed product' do
+      create_product(collection, 'Rose')
+
+      api_patch '/admin/collections/spring/products/rose', { product: { name: 'Lily' } }, headers: headers
+
+      expect(json).to include('name' => 'Lily', 'slug' => 'rose')
     end
 
     it 'GET shows a product by slug' do

@@ -16,12 +16,15 @@ const { t } = useI18n()
 const route = useRoute()
 const priceLabel = usePriceLabel()
 
-const { data, loading, notFound, failed } = useLoader(async () => {
-  const { collection } = await collectionsApi.get(String(route.params.collection))
-  // unpublished collections are not part of the site
-  if (!collection?.published) throw new NotFoundError('not published')
-  return collection
-})
+const { data, loading, notFound, failed } = useLoader(
+  async () => {
+    const { collection } = await collectionsApi.get(String(route.params.collection))
+    // unpublished collections are not part of the site
+    if (!collection?.published) throw new NotFoundError('not published')
+    return collection
+  },
+  { page: true },
+)
 
 const collection = computed(() => data.value)
 const missing = computed(() => notFound.value || failed.value || (!loading.value && !collection.value))
@@ -69,6 +72,6 @@ const breadcrumb = computed(() => {
     :loading="loading"
   >
     <NotFoundContent v-if="missing" />
-    <ItemGrid v-else :items="items" />
+    <ItemGrid v-else :items="items" :eager="3" />
   </PageLayout>
 </template>

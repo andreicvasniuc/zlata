@@ -5,6 +5,7 @@ import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import type { Component } from 'vue'
 import { currentLocale } from '@shared/api'
+import type { SetLocaleOptions } from '@shared/i18n'
 import en from '@shared/locales/app/en.json'
 import ua from '@shared/locales/app/ua.json'
 import type { Locale } from '@shared/types'
@@ -52,7 +53,7 @@ export async function mountWithApp(component: Component, options: MountOptions =
   await router.push(path)
   await router.isReady()
 
-  const setLocale = vi.fn(async (target: Locale) => {
+  const setLocale = vi.fn<(target: Locale, options?: SetLocaleOptions) => Promise<void>>(async (target) => {
     i18n.global.locale.value = target
     currentLocale.value = target
   })

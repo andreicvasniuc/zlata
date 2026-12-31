@@ -14,6 +14,10 @@ const loaders = {
 
 export type Namespace = keyof typeof loaders
 
+export interface SetLocaleOptions {
+  save?: boolean
+}
+
 const loaderFor = (namespace: Namespace, locale: Locale): Loader => {
   const loader = loaders[namespace][`../locales/${namespace}/${locale}.json`]
   if (!loader) throw new Error(`Missing ${namespace} locale file: ${locale}`)
@@ -38,11 +42,12 @@ export function createAppI18n(namespace: Namespace, locale: Locale = DEFAULT_LOC
     }
   }
 
-  const setLocale = async (target: Locale) => {
+  // `save: false` leaves the saved preference as it is
+  const setLocale = async (target: Locale, { save = true }: SetLocaleOptions = {}) => {
     await ensureLoaded(target)
     i18n.global.locale.value = target
     currentLocale.value = target
-    saveLocale(target)
+    if (save) saveLocale(target)
     document.documentElement.lang = htmlLang(target)
   }
 

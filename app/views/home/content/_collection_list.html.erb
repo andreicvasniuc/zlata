@@ -4,5 +4,5 @@
 <% items = content[:collections].map { |collection| { name: collection.name, path: "/#{collection.slug}", image: collection.image&.url } } %>
 <%= render layout: "home/content/page",
            locals: { section: (accessories ? :accessories : :collections), heading: title, breadcrumb: [ [ title, nil ] ] } do %>
-  <%= render "home/content/item_grid", items: items %>
+  <%= render "home/content/item_grid", items: items, eager: 3 %>
 <% end %>

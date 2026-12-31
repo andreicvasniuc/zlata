@@ -203,7 +203,10 @@ describe('home page: steps section', () => {
         published: true,
         eyebrow: 'How it works',
         heading: 'Heading',
-        steps: [{ id: 'a', title: 'Choose' }, { id: 'b', title: 'Book' }],
+        steps: [
+          { id: 'a', title: 'Choose' },
+          { id: 'b', title: 'Book' },
+        ],
       },
     })
     const { wrapper } = await mountWithApp(HomeView)
@@ -688,5 +691,31 @@ describe('menu highlight', () => {
     const { wrapper } = await mountWithApp(ProductView, { path: '/queen/anna' })
 
     expect(wrapper.findAll('.main-menu li.active a').map((link) => link.text())).toEqual(['Accessories'])
+  })
+})
+
+describe('contacts opened from the server', () => {
+  const serverPage = () => {
+    document.body.innerHTML =
+      '<div id="server-content"><ul class="contact-cards"><li class="contact-card">Sales, from Rails</li></ul></div>'
+  }
+
+  it('keeps the contact details of the server next to the form when the list fails to load', async () => {
+    serverPage()
+    api.contactGroupsApi.list.mockRejectedValue(new Error('offline'))
+
+    const { wrapper } = await mountWithApp(ContactsView, { path: '/contacts' })
+
+    expect(wrapper.get('.contacts-info .contact-card').text()).toBe('Sales, from Rails')
+    expect(wrapper.find('form').exists()).toBe(true)
+  })
+
+  it('shows the list of the app once it has loaded', async () => {
+    serverPage()
+    api.contactGroupsApi.list.mockResolvedValue({ contact_groups: [{ id: 'g', name: 'Press', contacts: [] }] })
+
+    const { wrapper } = await mountWithApp(ContactsView, { path: '/contacts' })
+
+    expect(wrapper.findAll('.contacts-info .contact-card').map((card) => card.text())).toEqual(['Press'])
   })
 })

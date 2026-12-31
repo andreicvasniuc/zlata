@@ -69,17 +69,52 @@ RSpec.describe 'Admin data export/import and the contact form', type: :request d
       expect(Admin::SocialNetworking.first.name).to eq('Instagram')
     end
 
+    it 'exports the SEO texts in every language and restores them, with the URLs of renamed records' do
+      collection = create_collection('Spring')
+      product = create_product(collection, 'Rose')
+      collection.update(name: 'Summer')
+      product.update(name: 'Lily')
+      I18n.with_locale(:ua) do
+        collection.update(seo_title: 'Весна', seo_description: 'Опис')
+        product.update(seo_title: 'Троянда')
+      end
+      collection.update(seo_title: 'Spring dresses')
+
+      headers = auth_headers
+      api_post '/admin/data/export', {}, headers: headers
+      exported = json
+      exported_collection = exported['data']['collections'].first
+
+      expect(exported_collection['seo_title']).to eq('en' => 'Spring dresses', 'ua' => 'Весна')
+      expect(exported_collection['seo_description']).to eq('ua' => 'Опис')
+      expect(exported_collection['products'].first['seo_title']).to eq('ua' => 'Троянда')
+      expect(exported_collection['products'].first['seo_description']).to eq({})
+
+      Mongoid.purge!
+      stub_import_file('en', exported)
+      api_post '/en/admin/data/import', {}, headers: auth_headers
+
+      restored = Admin::Collection.find(collection.id)
+      expect(restored.slug).to eq('spring')
+      expect(restored.name).to eq('Summer')
+      expect(restored.products.find(product.id)).to have_attributes(name: 'Lily', slug: 'rose')
+      expect(translations(restored, :seo_title)).to eq('en' => 'Spring dresses', 'ua' => 'Весна')
+      expect(translations(restored.products.find(product.id), :seo_title)).to eq('ua' => 'Троянда')
+    end
+
     it 'imports a locale file into that locale only' do
       create_collection('Spring')
       headers = auth_headers
       api_post '/admin/data/export', {}, headers: headers
-      stub_import_file('ua', { data: { collections: [ json['data']['collections'].first.merge('name' => 'Spring UA') ] } })
+      imported = json['data']['collections'].first.merge('name' => 'Spring UA', 'seo_title' => 'Весна')
+      stub_import_file('ua', { data: { collections: [ imported ] } })
 
       api_post '/ua/admin/data/import', {}, headers: headers
 
       expect(response).to have_http_status(:ok)
       names = Admin::Collection.first.name_translations.transform_keys(&:to_s)
       expect(names).to include('en' => 'Spring', 'ua' => 'Spring UA')
+      expect(translations(Admin::Collection.first, :seo_title)).to eq('ua' => 'Весна')
     end
 
     it 'reports a missing import file' do

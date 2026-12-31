@@ -9,5 +9,5 @@
            locals: { section: section, heading: collection.name, lead: collection.description,
                      breadcrumb: [ [ shell_t(accessories ? :all_accessories : :all_collections), (accessories ? "/accessories" : "/collections") ],
                                    [ collection.name, nil ] ] } do %>
-  <%= render "home/content/item_grid", items: items %>
+  <%= render "home/content/item_grid", items: items, eager: 3 %>
 <% end %>

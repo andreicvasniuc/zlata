@@ -1,0 +1,1 @@
+import{T as e}from"./vue-router-D_Jz0JYN.js";var t=e(`layout`,{state:()=>({isMobileMenuVisible:!1,activeSection:void 0}),actions:{toggleMobileMenu(){this.isMobileMenuVisible=!this.isMobileMenuVisible},hideMobileMenu(){this.isMobileMenuVisible=!1}}});export{t};

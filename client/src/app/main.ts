@@ -4,7 +4,7 @@ import '@shared/styles/theme.css'
 import '@shared/styles/fonts'
 import './styles/site.css'
 import { createAppI18n } from '@shared/i18n'
-import { resolveLocale } from '@shared/i18n/locale'
+import { DEFAULT_LOCALE, isLocale } from '@shared/i18n/locale'
 import App from './App.vue'
 import { initAnalytics } from './analytics'
 import { mountOverServerContent } from './handover'
@@ -30,9 +30,17 @@ async function bootstrap() {
   })
 
   await router.isReady()
-  // the URL locale wins, then the saved preference, then the default
-  await setLocale(resolveLocale(router.currentRoute.value.params.locale as string | undefined))
-  mountOverServerContent((target) => app.mount(target), document.getElementById('app') as HTMLElement)
+  // the URL says the language: its prefix, or Ukrainian without one (as in the page from the server)
+  const urlLocale = router.currentRoute.value.params.locale
+  const named = isLocale(urlLocale)
+  await setLocale(named ? urlLocale : DEFAULT_LOCALE, { save: named })
+  mountOverServerContent(
+    (target) => {
+      app.mount(target)
+      return () => app.unmount()
+    },
+    document.getElementById('app') as HTMLElement,
+  )
 }
 
 void bootstrap()

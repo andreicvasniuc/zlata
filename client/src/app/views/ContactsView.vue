@@ -12,16 +12,22 @@ const { t } = useI18n()
 const title = computed(() => t('CONTACTS'))
 useDocumentTitle(() => t('SEO_CONTACTS_TITLE'))
 
+// The contact details Rails rendered, there only when this page was opened from the server. They stay on screen while
+// the list loads and if it cannot be loaded, next to the form, which only the app has. So the list is not a
+// `page: true` loader: that would keep the server's page, without the form.
+const serverList = document.querySelector('#server-content .contact-cards')?.cloneNode(true) as Element | undefined
+
 const { data, loading } = useLoader(async () => (await contactGroupsApi.list()).contact_groups ?? [])
 </script>
 
 <template>
-  <PageLayout :heading="title" :breadcrumb="[{ name: title }]" :loading="loading">
+  <PageLayout :heading="title" :breadcrumb="[{ name: title }]" :loading="loading && !serverList">
     <div class="contacts-layout">
       <div class="contacts-info">
         <p class="eyebrow">{{ t('CONTACT_EYEBROW') }}</p>
         <p class="contacts-intro">{{ t('CONTACT_INTRO') }}</p>
-        <ContactGroups :list="data ?? []" />
+        <ContactGroups v-if="data || !serverList" :list="data ?? []" />
+        <div v-else :ref="(element) => (element as Element | null)?.replaceChildren(serverList!)" />
       </div>
 
       <div class="contacts-form">

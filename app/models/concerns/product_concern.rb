@@ -24,6 +24,7 @@ module ProductConcern
     field :currency, type: String
 
     slug :name
+    include KeepsSlug
 
     # the check runs on the raw value, because Mongoid casts "abc" to nil and 1.5 to 1
     validates :price, numericality: { only_integer: true, greater_than: 0 }, if: :price_given?

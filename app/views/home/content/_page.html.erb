@@ -13,7 +13,21 @@
 
 <header class="site-header">
   <div class="site-header-bar">
-    <div class="site-header-mobile"></div>
+    <div class="site-header-mobile">
+      <%# the app's menu is a drawer that needs JavaScript: this list stands in for it until (or unless) the app takes over %>
+      <details class="server-menu">
+        <summary class="menu-button" aria-label="<%= shell_t(:menu) %>">
+          <svg class="size-6" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16M4 12h16M4 19h16"/></svg>
+        </summary>
+        <nav aria-label="<%= shell_t(:main_menu) %>">
+          <ul>
+            <% menu.each do |key, name, path| %>
+              <li><%= link_to name, shell_path(path), "aria-current": (key == section ? "page" : nil) %></li>
+            <% end %>
+          </ul>
+        </nav>
+      </details>
+    </div>
 
     <a href="<%= shell_path %>" class="site-logo">
       <%= tag.img src: vite_asset("src/app/assets/logo-black.png"), alt: shell_t(:long_site_name), width: 64, height: 64 %>

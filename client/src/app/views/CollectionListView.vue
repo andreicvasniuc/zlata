@@ -20,13 +20,16 @@ const isAccessories = route.meta.page === 'accessories'
 const title = computed(() => t(isAccessories ? 'ALL_ACCESSORIES' : 'ALL_COLLECTIONS'))
 useDocumentTitle(() => t(isAccessories ? 'SEO_ACCESSORIES_TITLE' : 'SEO_COLLECTIONS_TITLE'))
 
-const { data, loading, failed } = useLoader(async () => {
-  const response = await (isAccessories ? collectionsApi.accessories() : collectionsApi.dresses())
-  const collections = response.collections ?? []
-  // a single collection is shown directly, as before
-  if (collections.length === 1 && collections[0]) await router.replace(localePath(`/${collections[0].slug}`))
-  return collections
-})
+const { data, loading, failed } = useLoader(
+  async () => {
+    const response = await (isAccessories ? collectionsApi.accessories() : collectionsApi.dresses())
+    const collections = response.collections ?? []
+    // a single collection is shown directly, as before
+    if (collections.length === 1 && collections[0]) await router.replace(localePath(`/${collections[0].slug}`))
+    return collections
+  },
+  { page: true },
+)
 
 const items = computed<GridItem[]>(() =>
   (data.value ?? []).map((collection) => ({
@@ -41,6 +44,6 @@ const items = computed<GridItem[]>(() =>
 <template>
   <PageLayout :heading="title" :breadcrumb="[{ name: title }]" :loading="loading">
     <NotFoundContent v-if="failed" />
-    <ItemGrid v-else :items="items" />
+    <ItemGrid v-else :items="items" :eager="3" />
   </PageLayout>
 </template>

@@ -11,6 +11,11 @@ module DataHelpers
   def create_image(parent, url = 'https://img.example.test/a.jpg', **attrs)
     parent.images.create!({ url: url }.merge(attrs))
   end
+
+  # every translation of a localized field, e.g. { 'en' => 'Spring' }
+  def translations(record, field)
+    record.public_send("#{field}_translations").transform_keys(&:to_s)
+  end
 end
 
 RSpec.configure { |config| config.include DataHelpers, type: :request }

@@ -82,6 +82,32 @@ const localePath = useLocalePath()
   margin-right: -12px;
 }
 
+/* the menu of the page from the server (the app draws a drawer instead): a plain list under the bar */
+.server-menu summary {
+  list-style: none;
+  cursor: pointer;
+}
+.server-menu summary::-webkit-details-marker {
+  display: none;
+}
+.server-menu nav {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  padding: 4px var(--site-gutter) 12px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.server-menu nav a {
+  display: block;
+  padding: 10px 0;
+}
+.server-menu nav a[aria-current='page'] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
 @media (min-width: 992px) {
   .site-header-saved {
     display: none;

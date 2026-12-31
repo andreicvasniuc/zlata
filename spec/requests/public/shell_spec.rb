@@ -80,6 +80,16 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
     end
   end
 
+  describe 'photos of the grids' do
+    it 'load the first row of a collection and of the list pages at once' do
+      %w[One Two Three].each { |name| create_product(collection, name) }
+      3.times { |index| create_collection("More #{index}") }
+
+      expect(shell('/queen').css('#portfolio img').map { |image| image['loading'] }).to eq(%w[eager eager eager lazy])
+      expect(shell('/collections').css('#portfolio img').map { |image| image['loading'] }).to eq(%w[eager eager eager lazy])
+    end
+  end
+
   describe 'titles and descriptions of the fixed pages' do
     it 'gives every page its own title and description, in the language of the URL' do
       %w[en ua ru ro].each do |locale|
@@ -390,6 +400,8 @@ RSpec.describe 'Public SPA shell (meta tags, hreflang, 404)', type: :request do
       app = page('/en/queen')
 
       expect(app.css('header.site-header nav.main-menu a').map { |link| link['href'] }).to eq(%w[/en /en/collections /en/accessories /en/contacts])
+      # phones have no room for that menu, and the app's drawer is not there yet
+      expect(app.css('.site-header-mobile .server-menu nav a').map { |link| link['href'] }).to eq(%w[/en /en/collections /en/accessories /en/contacts])
       expect(app.at_css('.main-menu li.active a').text.strip).to eq('Collections')
       expect(app.css('.language-selector a').to_h { |link| [ link['hreflang'], link['href'] ] }).to eq(
         'en' => 'http://www.example.com/en/queen', 'uk' => 'http://www.example.com/queen',

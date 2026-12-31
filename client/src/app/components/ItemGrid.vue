@@ -16,8 +16,9 @@ export interface GridItem {
   save?: SavedItem
 }
 
-// `wide`: a fourth column on large screens (the home page selection)
-defineProps<{ items: GridItem[]; wide?: boolean }>()
+// `wide`: a fourth column on large screens (the home page selection). `eager`: how many of the first photos load at
+// once, for a grid at the top of its page.
+withDefaults(defineProps<{ items: GridItem[]; wide?: boolean; eager?: number }>(), { eager: 0 })
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -26,11 +27,17 @@ const localePath = useLocalePath()
 <template>
   <div id="portfolio">
     <ul class="portfolio-group" :class="{ wide }">
-      <li v-for="item in items" :key="item.id" class="portfolio-item">
+      <li v-for="(item, index) in items" :key="item.id" class="portfolio-item">
         <RouterLink :to="localePath(item.url)">
           <figure>
             <div class="item-photo">
-              <img :alt="item.name" :src="item.image" width="600" height="800" loading="lazy" />
+              <img
+                :alt="item.name"
+                :src="item.image"
+                width="600"
+                height="800"
+                :loading="index < eager ? 'eager' : 'lazy'"
+              />
             </div>
             <figcaption>
               <h3>{{ item.name }}</h3>
