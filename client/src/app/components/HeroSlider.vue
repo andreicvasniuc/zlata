@@ -4,7 +4,7 @@ import { useLoader } from '../composables/useLoader'
 import LoadingIcon from './LoadingIcon.vue'
 import SlideCarousel from './SlideCarousel.vue'
 
-const { data: slider, loading } = useLoader(async () => (await slidersApi.home()).slider ?? undefined)
+const { data: slider, loading } = useLoader(async () => (await slidersApi.home()).slider ?? undefined, { page: true })
 </script>
 
 <template>

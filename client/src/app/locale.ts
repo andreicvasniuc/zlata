@@ -1,11 +1,13 @@
 import { computed, inject, type InjectionKey } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { currentLocale } from '@shared/api'
+import type { SetLocaleOptions } from '@shared/i18n'
 import { DEFAULT_LOCALE, isLocale } from '@shared/i18n/locale'
 import type { Locale } from '@shared/types'
 
 // main.ts provides the function that loads a locale's messages and makes it the current one.
-export const setLocaleKey: InjectionKey<(locale: Locale) => Promise<void>> = Symbol('setLocale')
+export const setLocaleKey: InjectionKey<(locale: Locale, options?: SetLocaleOptions) => Promise<void>> =
+  Symbol('setLocale')
 
 export function useSetLocale() {
   const setLocale = inject(setLocaleKey)

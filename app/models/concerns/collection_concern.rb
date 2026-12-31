@@ -19,6 +19,7 @@ module CollectionConcern
     index published: 1
 
     slug :name
+    include KeepsSlug
 
     attr_accessor :products_count
 

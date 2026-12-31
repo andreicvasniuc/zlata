@@ -1,4 +1,7 @@
 class DataProcessor
+  # exported with every translation, so a backup keeps them in all the languages
+  SEO_FIELDS = %w[seo_title seo_description].freeze
+
   def import(json)
     return { message: "Data is missing" } if json.nil? || json["data"].nil?
 
@@ -13,7 +16,7 @@ class DataProcessor
 
   def export
     {
-      collections: Admin::Collection.all,
+      collections: export_collections,
       colors: Admin::Color.all,
       contactGroups: Admin::ContactGroup.all,
       stepsSection: export_steps_section,
@@ -42,7 +45,35 @@ class DataProcessor
       "Import has been done successfully!"
     end
 
-    # Unlike the other records this one is exported with every translation, so a backup restores all the languages.
+    def export_collections
+      Admin::Collection.all.map do |collection|
+        json = collection.as_json.merge(seo_translations(collection))
+        products = collection.products.index_by { |product| product.id.to_s }
+        json["products"]&.each { |product| product.merge!(seo_translations(products.fetch(product.dig("_id", "$oid")))) }
+        json
+      end
+    end
+
+    def seo_translations(record)
+      SEO_FIELDS.index_with { |field| record.public_send("#{field}_translations") || {} }
+    end
+
+    # a restored record keeps its URL, which need not match its current name
+    def restore_slug(record, imported)
+      record._slugs = imported["_slugs"] if record._slugs.blank? && imported["_slugs"].present?
+    end
+
+    # A full export has every translation (a hash), which replaces the current ones; a file of one language has the text.
+    def import_seo_fields(record, imported)
+      SEO_FIELDS.each do |field|
+        case imported[field]
+        when Hash then record.public_send("#{field}_translations=", imported[field])
+        when String then record.public_send("#{field}=", imported[field])
+        end
+      end
+    end
+
+    # Unlike most records this one is exported with every translation, so a backup restores all the languages.
     def export_steps_section
       section = Admin::StepsSection.first
       return nil if section.nil?
@@ -134,10 +165,10 @@ class DataProcessor
     def import_collections(collections)
       collections.each do |collection|
         collection["record"] = Admin::Collection.find_or_create_by({ id: collection["_id"]["$oid"] })
+        restore_slug(collection["record"], collection)
         collection["record"].name = collection["name"] || collection["record"].name
         collection["record"].description = collection["description"] || collection["record"].description
-        collection["record"].seo_title = collection["seo_title"] || collection["record"].seo_title
-        collection["record"].seo_description = collection["seo_description"] || collection["record"].seo_description
+        import_seo_fields(collection["record"], collection)
         collection["record"].published = collection["published"] || collection["record"].published
         collection["record"].has_accessories = collection["has_accessories"] || collection["record"].has_accessories
         collection["record"].save
@@ -156,10 +187,10 @@ class DataProcessor
         unless collection["products"].nil?
           collection["products"].each do |product|
             productRecord = collection["record"].products.find_or_create_by({ id: product["_id"]["$oid"] })
+            restore_slug(productRecord, product)
             productRecord.name = product["name"] || productRecord.name
             productRecord.description = product["description"] || productRecord.description
-            productRecord.seo_title = product["seo_title"] || productRecord.seo_title
-            productRecord.seo_description = product["seo_description"] || productRecord.seo_description
+            import_seo_fields(productRecord, product)
             productRecord.published = product["published"] || productRecord.published
             productRecord.is_top = product["is_top"] || productRecord.is_top
             productRecord.details_text = product["details_text"] || productRecord.details_text

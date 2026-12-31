@@ -2,6 +2,7 @@
 import { watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { currentLocale } from '@shared/api'
+import { DEFAULT_LOCALE } from '@shared/i18n/locale'
 import ToastHost from '../components/ToastHost.vue'
 import CookieBanner from '../components/CookieBanner.vue'
 import { useSetLocale, useUrlLocale } from '../locale'
@@ -12,11 +13,13 @@ const layout = useLayout()
 const setLocale = useSetLocale()
 const urlLocale = useUrlLocale()
 
-// A locale in the URL wins over the saved preference; without one the current language stays.
+// The URL says the language: its prefix, or Ukrainian without one (also after back / forward). Only a language named in
+// the URL is remembered: the admin shares the saved preference.
 watch(
   urlLocale,
   (locale) => {
-    if (locale && locale !== currentLocale.value) void setLocale(locale)
+    const target = locale ?? DEFAULT_LOCALE
+    if (target !== currentLocale.value) void setLocale(target, { save: !!locale })
   },
   { immediate: true },
 )

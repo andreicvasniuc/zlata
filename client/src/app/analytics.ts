@@ -5,11 +5,14 @@
 // - The gtag.js script is not even requested until the visitor accepts. Declining (or withdrawing) stops all events and
 //   removes the `_ga` cookies.
 // - Page views: gtag.js itself reports the page that is open when it starts. Every later route change is sent by hand,
-//   once (history-change tracking is turned off in the GA4 stream, so GA does not see SPA navigation). Only the path
-//   is sent, never the query string.
+//   once (history-change tracking is turned off in the GA4 stream, so GA does not see SPA navigation), when the new
+//   page has set its title. Only the path is sent, never the query string.
 // - Events carry fixed labels only (a channel, a network, a count): never a name, email, phone or message text.
 import { computed, ref } from 'vue'
 import type { Router } from 'vue-router'
+import { currentLocale } from '@shared/api'
+import { DEFAULT_LOCALE, isLocale } from '@shared/i18n/locale'
+import type { Locale } from '@shared/types'
 
 export type Consent = 'granted' | 'denied'
 type EventParams = Record<string, string | number>
@@ -36,6 +39,7 @@ export const bannerVisible = computed(() => configured.value && (consent.value =
 let measurementId: string | undefined
 let started = false
 let currentPath: string | undefined
+let currentPathLocale: Locale = DEFAULT_LOCALE
 let lastSentPath: string | undefined
 
 declare global {
@@ -92,10 +96,17 @@ function clearAnalyticsCookies() {
   }
 }
 
-function sendPageView() {
+// Called whenever a page sets its title: right after the navigation the title is still the previous page's.
+export function reportPageView() {
   if (!isActive() || !currentPath || currentPath === lastSentPath) return
+  // after back / forward to another language the page is drawn once more, with its title in that language
+  if (currentPathLocale !== currentLocale.value) return
   lastSentPath = currentPath
-  window.gtag!('event', 'page_view', { page_location: `${location.origin}${currentPath}`, page_path: currentPath })
+  window.gtag!('event', 'page_view', {
+    page_location: `${location.origin}${currentPath}`,
+    page_path: currentPath,
+    page_title: document.title,
+  })
 }
 
 // Call before the router is installed, so the first navigation is seen too.
@@ -108,7 +119,7 @@ export function initAnalytics(router: Router) {
   router.afterEach((to, _from, failure) => {
     if (failure) return
     currentPath = to.path
-    sendPageView()
+    currentPathLocale = isLocale(to.params.locale) ? to.params.locale : DEFAULT_LOCALE
   })
   if (consent.value === 'granted') start()
 }

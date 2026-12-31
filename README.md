@@ -72,7 +72,7 @@ The specs also cover the HTML shells (meta tags, hreflang, 404 for unknown colle
 
 How it reaches the browser: `pnpm build` writes `public/build/` (hashed files plus `.vite/manifest.json`). `HomeController` renders the HTML shell and the `vite_tags` helper reads the manifest to add the script, CSS and preload tags. Rails also puts the per-page title, description, Open Graph tags, canonical URL and hreflang links into the public shell, and answers 404 for unknown or unpublished collections and products.
 
-The shell also carries the page itself inside `#app > #server-content` (`app/views/home/content/`): header, breadcrumbs, H1, photos, price, descriptions and links for the home, collection list, collection, product and contacts pages, so search engines see the content without running JavaScript. The app mounts next to it, hidden, and replaces it once its pages have loaded their data (`client/src/app/handover.ts`). The wording comes from `config/locales/shell.*.yml`, which must match `client/src/shared/locales/app/*.json` (a spec checks it); the markup and class names follow the Vue components, so keep them in step when you change a component's layout. The pages' styles are linked in the shell (`vite_tags ... views:`), so the content is styled before the app loads.
+The shell also carries the page itself inside `#app > #server-content` (`app/views/home/content/`): header, breadcrumbs, H1, photos, price, descriptions and links for the home, collection list, collection, product and contacts pages, so search engines see the content without running JavaScript. The app mounts next to it, hidden, and replaces it once its pages have loaded their data (`client/src/app/handover.ts`). If the main content of a page fails to load (not a 404), the app is removed and the page from the server stays. On the public site the URL alone sets the language: a `/en`, `/ru`, `/ro` or `/ua` prefix, and Ukrainian without one. Collections and products keep their slug, and so their URL, when they are renamed. The data export holds every language of the SEO titles and descriptions, but only the current language of the other collection and product texts. The wording comes from `config/locales/shell.*.yml`, which must match `client/src/shared/locales/app/*.json` (a spec checks it); the markup and class names follow the Vue components, so keep them in step when you change a component's layout. The pages' styles are linked in the shell (`vite_tags ... views:`), so the content is styled before the app loads.
 
 ### Develop
 
@@ -88,7 +88,7 @@ With Rails running (`docker compose up -d`), the public site is at http://localh
 
 ```powershell
 pnpm check        # type check (vue-tsc), eslint, Vitest unit and component tests
-pnpm test:e2e     # Playwright, against the dev server and Rails with local data
+pnpm test:e2e     # Playwright, against the dev server and Rails with local data (handover tests: the built app on :3000)
 ```
 
 The Playwright specs create and delete data in the local database (names start with `e2e-`) and need an admin token: `$env:E2E_ADMIN_TOKEN = docker compose exec -T web bin/rails runner 'puts AuthToken.issue(User.first)'` (valid one day; never commit it). The login test that expects a 201 runs only when `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` are set. Install the browser once with `pnpm exec playwright install chromium`.

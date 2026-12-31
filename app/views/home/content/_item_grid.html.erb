@@ -1,11 +1,13 @@
-<%# The grid of collection or product cards (ItemGrid). Locals: items ([{ name:, path:, image:, price: }]), wide. %>
+<%# The grid of collection or product cards (ItemGrid). Locals: items ([{ name:, path:, image:, price: }]), wide,
+    eager (how many of the first photos load at once). %>
+<% eager = local_assigns[:eager].to_i %>
 <div id="portfolio">
   <ul class="<%= local_assigns[:wide] ? 'portfolio-group wide' : 'portfolio-group' %>">
-    <% items.each do |item| %>
+    <% items.each_with_index do |item, index| %>
       <li class="portfolio-item">
         <%= link_to shell_path(item[:path]) do %>
           <figure>
-            <div class="item-photo"><%= tag.img alt: item[:name], src: item[:image], width: 600, height: 800, loading: "lazy" %></div>
+            <div class="item-photo"><%= tag.img alt: item[:name], src: item[:image], width: 600, height: 800, loading: (index < eager ? "eager" : "lazy") %></div>
             <figcaption>
               <h3><%= item[:name] %></h3>
               <% if item[:price] %><p class="price"><%= item[:price] %></p><% end %>

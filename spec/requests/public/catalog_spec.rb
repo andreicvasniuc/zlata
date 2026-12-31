@@ -85,16 +85,16 @@ RSpec.describe 'Public catalog API', type: :request do
       expect(oid(json['collection'])).to eq(collection.id.to_s)
     end
 
-    it 'returns localized names for the requested locale; the slug follows the last edited name' do
+    it 'returns localized names for the requested locale; renaming keeps the slug, so the URL stays' do
       I18n.with_locale(:ua) { Admin::Collection.find(collection.id).update(name: 'Spring UA') }
 
-      api_get '/ua/api/collections/spring-ua'
-      expect(json['collection']).to include('name' => 'Spring UA', 'slug' => 'spring-ua', '_slugs' => [ 'spring-ua' ])
-
-      api_get '/en/api/collections/spring-ua'
-      expect(json['collection']['name']).to eq('Spring')
+      api_get '/ua/api/collections/spring'
+      expect(json['collection']).to include('name' => 'Spring UA', 'slug' => 'spring', '_slugs' => [ 'spring' ])
 
       api_get '/en/api/collections/spring'
+      expect(json['collection']['name']).to eq('Spring')
+
+      api_get '/en/api/collections/spring-ua'
       expect(response).to have_http_status(:not_found)
     end
 

@@ -24,31 +24,34 @@ interface Loaded {
   infoDefaults?: ProductInfo
 }
 
-const { data, loading, notFound, failed } = useLoader<Loaded>(async () => {
-  const [{ collection }, { colors }, { sizes }, infoDefaults] = await Promise.all([
-    collectionsApi.get(String(route.params.collection)),
-    colorsApi.list(),
-    sizesApi.list(),
-    // the sections are optional: without the defaults they show only the texts of the product
-    productInfoApi.get().then(
-      ({ product_info }) => product_info,
-      () => undefined,
-    ),
-  ])
-  // only published products take part in the site, including the previous / next navigation
-  const products = (collection?.products ?? []).filter((item) => item.published)
-  const index = products.findIndex((item) => item.slug === route.params.product)
-  const found = products[index]
-  if (!collection?.published || !found) throw new NotFoundError('product not found')
+const { data, loading, notFound, failed } = useLoader<Loaded>(
+  async () => {
+    const [{ collection }, { colors }, { sizes }, infoDefaults] = await Promise.all([
+      collectionsApi.get(String(route.params.collection)),
+      colorsApi.list(),
+      sizesApi.list(),
+      // the sections are optional: without the defaults they show only the texts of the product
+      productInfoApi.get().then(
+        ({ product_info }) => product_info,
+        () => undefined,
+      ),
+    ])
+    // only published products take part in the site, including the previous / next navigation
+    const products = (collection?.products ?? []).filter((item) => item.published)
+    const index = products.findIndex((item) => item.slug === route.params.product)
+    const found = products[index]
+    if (!collection?.published || !found) throw new NotFoundError('product not found')
 
-  const product: ProductWithExtras = {
-    ...found,
-    images: coverFirst(found.images),
-    colors: (colors ?? []).filter((color) => found.color_ids?.includes(color.id)),
-    sizes: (sizes ?? []).filter((size) => found.size_ids?.includes(size.id)),
-  }
-  return { collection: { ...collection, products }, product, index, infoDefaults }
-})
+    const product: ProductWithExtras = {
+      ...found,
+      images: coverFirst(found.images),
+      colors: (colors ?? []).filter((color) => found.color_ids?.includes(color.id)),
+      sizes: (sizes ?? []).filter((size) => found.size_ids?.includes(size.id)),
+    }
+    return { collection: { ...collection, products }, product, index, infoDefaults }
+  },
+  { page: true },
+)
 
 const missing = computed(() => notFound.value || failed.value)
 const title = computed(() => (missing.value ? t('NOT_FOUND') : data.value?.product.name))

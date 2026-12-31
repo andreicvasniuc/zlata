@@ -6,6 +6,7 @@ ua:
     collections: "Колекції"
     accessories: "Аксесуари"
     contacts: "Контакти"
+    menu: "Меню"
     main_menu: "Головне меню"
     skip_to_content: "Перейти до вмісту"
     breadcrumb: "Навігаційний ланцюжок"

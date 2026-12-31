@@ -30,6 +30,10 @@ export async function stubExternalImages(page: Page) {
 
 export const siteName = (locale: Locale) => messages[locale].LONG_SITE_NAME as string
 export const pageTitle = (locale: Locale, key: string) => `${messages[locale][key]} | ${siteName(locale)}`
+// A search result title (the SEO_*_TITLE texts), where `{'|'}` is vue-i18n's literal bar.
+export const seoTitle = (locale: Locale, key: string, params: Record<string, string> = {}) =>
+  (messages[locale][key] as string).replace("{'|'}", '|').replace(/\{(\w+)\}/g, (_, name) => params[name] ?? '')
+export const htmlLang = (locale: Locale) => (locale === 'ua' ? 'uk' : locale)
 
 interface Catalog {
   collection: string

@@ -1,11 +1,23 @@
 import { expect, test } from '@playwright/test'
-import { LOCALES, findCatalog, messages, pageTitle, siteName, stubExternalImages, type Locale } from './helpers'
+import {
+  LOCALES,
+  findCatalog,
+  htmlLang,
+  messages,
+  pageTitle,
+  seoTitle,
+  stubExternalImages,
+  type Locale,
+} from './helpers'
 
 // Smoke tests of the new public site against the Vite dev server and the Rails API with the local data copy:
 //   E2E_BASE_URL=http://localhost:5175 pnpm exec playwright test e2e/public
+// The handover tests use the pages of Rails itself (E2E_SHELL_URL, default http://localhost:3000), with the built app.
 
 type Catalog = Awaited<ReturnType<typeof findCatalog>>
 let catalog: Catalog
+
+const collectionTitle = (locale: Locale) => seoTitle(locale, 'SEO_COLLECTION_TITLE', { name: catalog.collectionName })
 
 test.beforeAll(async ({ request }) => {
   catalog = await findCatalog(request)
@@ -22,8 +34,8 @@ for (const locale of LOCALES) {
     test('home: slider, top dresses, menu and footer', async ({ page }) => {
       await page.goto(`/${locale}`)
 
-      await expect(page).toHaveTitle(siteName(locale))
-      await expect(page.locator('html')).toHaveAttribute('lang', locale)
+      await expect(page).toHaveTitle(seoTitle(locale, 'SEO_HOME_TITLE'))
+      await expect(page.locator('html')).toHaveAttribute('lang', htmlLang(locale))
       await expect(page.locator('.slide-carousel .embla__slide').first()).toBeVisible()
       await expect(page.getByRole('heading', { level: 2, name: text.TOP_DRESSES })).toBeVisible()
       await expect(page.locator('.top-products .portfolio-item figure').first()).toBeVisible()
@@ -33,20 +45,20 @@ for (const locale of LOCALES) {
 
     test('collections and accessories list their collections', async ({ page }) => {
       await page.goto(`/${locale}/collections`)
-      await expect(page).toHaveTitle(pageTitle(locale, 'ALL_COLLECTIONS'))
+      await expect(page).toHaveTitle(seoTitle(locale, 'SEO_COLLECTIONS_TITLE'))
       await expect(page.locator('.page-band h1')).toHaveText(text.ALL_COLLECTIONS as string)
       await expect(page.locator('.breadcrumb li')).toHaveCount(2)
       await expect(page.locator('.portfolio-item figure').first()).toBeVisible()
 
       await page.goto(`/${locale}/accessories`)
-      await expect(page).toHaveTitle(pageTitle(locale, 'ALL_ACCESSORIES'))
+      await expect(page).toHaveTitle(seoTitle(locale, 'SEO_ACCESSORIES_TITLE'))
       await expect(page.locator('.page-band h1')).toHaveText(text.ALL_ACCESSORIES as string)
     })
 
     test('a collection lists its products', async ({ page }) => {
       await page.goto(`/${locale}/${catalog.collection}`)
 
-      await expect(page).toHaveTitle(`${catalog.collectionName} | ${siteName(locale)}`)
+      await expect(page).toHaveTitle(collectionTitle(locale))
       await expect(page.locator('.page-band h1')).toHaveText(catalog.collectionName)
       await expect(page.locator('.portfolio-item')).toHaveCount(catalog.productCount)
       await expect(page.locator('.breadcrumb li').last()).toHaveText(catalog.collectionName)
@@ -55,7 +67,8 @@ for (const locale of LOCALES) {
     test('a product shows its details and gallery', async ({ page }) => {
       await page.goto(`/${locale}/${catalog.collection}/${catalog.product}`)
 
-      await expect(page).toHaveTitle(`${catalog.productName} | ${siteName(locale)}`)
+      const names = { name: catalog.productName, collection: catalog.collectionName }
+      await expect(page).toHaveTitle(seoTitle(locale, 'SEO_PRODUCT_TITLE', names))
       await expect(page.locator('.info h1')).toHaveText(catalog.productName)
       await expect(page.locator('.breadcrumb li')).toHaveCount(4)
       await expect(page.locator('.extra-fields')).toBeVisible()
@@ -64,7 +77,7 @@ for (const locale of LOCALES) {
     test('contacts: form and contact groups', async ({ page }) => {
       await page.goto(`/${locale}/contacts`)
 
-      await expect(page).toHaveTitle(pageTitle(locale, 'CONTACTS'))
+      await expect(page).toHaveTitle(seoTitle(locale, 'SEO_CONTACTS_TITLE'))
       await expect(page.getByPlaceholder(text.NAME as string)).toBeVisible()
       await expect(page.getByRole('button', { name: text.SEND as string })).toBeDisabled()
       await expect(page.locator('.contact-card').first()).toBeVisible()
@@ -80,28 +93,29 @@ for (const locale of LOCALES) {
 }
 
 test.describe('language', () => {
-  test('the URL locale wins over the saved language, which wins over the default', async ({
-    page,
-    context,
-    baseURL,
-  }) => {
+  test('the URL alone says the language: its prefix, or Ukrainian without one', async ({ page, context, baseURL }) => {
     // saved by the old site
     await context.addCookies([{ name: 'NG_TRANSLATE_LANG_KEY', value: 'ru', url: String(baseURL) }])
 
     await page.goto('/contacts')
-    await expect(page).toHaveTitle(pageTitle('ru', 'CONTACTS'))
+    await expect(page).toHaveTitle(seoTitle('ua', 'SEO_CONTACTS_TITLE'))
 
     await page.goto('/ro/contacts')
-    await expect(page).toHaveTitle(pageTitle('ro', 'CONTACTS'))
+    await expect(page).toHaveTitle(seoTitle('ro', 'SEO_CONTACTS_TITLE'))
 
-    // the choice sticks for unprefixed URLs
+    // a visit in another language does not change what an unprefixed URL opens
     await page.goto('/contacts')
-    await expect(page).toHaveTitle(pageTitle('ro', 'CONTACTS'))
+    await expect(page).toHaveTitle(seoTitle('ua', 'SEO_CONTACTS_TITLE'))
   })
 
-  test('without any preference the site is in Ukrainian', async ({ page }) => {
-    await page.goto('/contacts')
-    await expect(page).toHaveTitle(pageTitle('ua', 'CONTACTS'))
+  test('the Ukrainian link opens in Ukrainian in a new tab too', async ({ page, context }) => {
+    await page.goto(`/en/${catalog.collection}`)
+    const href = await page.locator('.site-header-desktop .language-selector a[data-locale="ua"]').getAttribute('href')
+
+    const tab = await context.newPage()
+    await tab.goto(href!)
+    await expect(tab).toHaveTitle(collectionTitle('ua'))
+    await expect(tab.locator('html')).toHaveAttribute('lang', 'uk')
   })
 
   test('the language selector reloads the page in the chosen language, with the locale in the URL', async ({
@@ -132,6 +146,60 @@ test.describe('language', () => {
 
     await expect(page).toHaveURL(/\/ro\/[^/]+$/)
     await expect(page.locator('.breadcrumb a').nth(1)).toHaveText(messages.ro.ALL_COLLECTIONS as string)
+  })
+})
+
+// The Vite dev server sends no server content, so the handover is checked on the pages that Rails renders.
+test.describe('handover from the server page', () => {
+  test.use({ baseURL: process.env.E2E_SHELL_URL ?? 'http://localhost:3000' })
+
+  test('the app takes over with the same title and heading', async ({ page }) => {
+    const path = `/en/${catalog.collection}`
+    expect(await (await page.request.get(path)).text()).toContain('id="server-content"')
+
+    await page.goto(path)
+
+    await expect(page.locator('#server-content')).toHaveCount(0)
+    await expect(page.locator('.page-band h1')).toHaveText(catalog.collectionName)
+    await expect(page).toHaveTitle(collectionTitle('en'))
+  })
+
+  test('the server page stays, with its title, when the data fails to load', async ({ page }) => {
+    await page.route('**/api/collections/**', (route) => route.fulfill({ status: 500, body: 'oops' }))
+    const failure = page.waitForResponse((response) => response.url().includes('/api/collections/'))
+
+    await page.goto(`/en/${catalog.collection}`)
+    await failure
+
+    // the app is removed, and what Rails rendered is all there is
+    await expect(page.locator('#app > div:not(#server-content)')).toHaveCount(0)
+    await expect(page.locator('#server-content h1')).toHaveText(catalog.collectionName)
+    await expect(page).toHaveTitle(collectionTitle('en'))
+    await expect(page.getByText(messages.en.NOT_FOUND_TEXT as string)).toHaveCount(0)
+  })
+})
+
+test.describe('a server page that stays, on a phone', () => {
+  test.use({ baseURL: process.env.E2E_SHELL_URL ?? 'http://localhost:3000', viewport: { width: 375, height: 812 } })
+
+  test('has a menu', async ({ page }) => {
+    await page.route('**/api/products/top_list', (route) => route.fulfill({ status: 500, body: 'oops' }))
+    await page.goto('/en')
+    await expect(page.locator('#app > div:not(#server-content)')).toHaveCount(0)
+
+    await page.locator('.server-menu summary').click()
+    await page.locator('.server-menu a', { hasText: messages.en.ACCESSORIES as string }).click()
+
+    await expect(page).toHaveURL(/\/en\/accessories$/)
+  })
+
+  test('keeps the contact form when only the contact list fails', async ({ page }) => {
+    await page.route('**/api/contact_groups**', (route) => route.fulfill({ status: 500, body: 'oops' }))
+    await page.goto('/en/contacts')
+
+    await expect(page.locator('#server-content')).toHaveCount(0)
+    await expect(page.getByPlaceholder(messages.en.NAME as string)).toBeVisible()
+    await expect(page.locator('.contact-card').first()).toBeVisible()
   })
 })
 
